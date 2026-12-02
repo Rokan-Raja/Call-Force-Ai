@@ -2,6 +2,8 @@ export const endpoints = {
     auth: {
         login: '/login',
         logout: '/logout',
+        register: '/register',
+        onboarding: '/onboarding',
     },
     payments: {
         checkout: '/payments/checkout',

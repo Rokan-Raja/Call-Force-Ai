@@ -47,9 +47,15 @@ class User extends Authenticatable implements FilamentUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'onboarding_completed_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
         ];
+    }
+
+    public function onboardingCompleted(): bool
+    {
+        return $this->onboarding_completed_at !== null;
     }
 
     public function isClient(): bool
@@ -85,6 +91,11 @@ class User extends Authenticatable implements FilamentUser
     public function organization(): HasOne
     {
         return $this->hasOne(Organization::class, 'owner_user_id')->withTrashed();
+    }
+
+    public function clientProfile(): HasOne
+    {
+        return $this->hasOne(ClientProfile::class);
     }
 
     public function ownedOrganization(): HasOne

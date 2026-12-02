@@ -34,7 +34,7 @@ class CampaignPageController extends Controller
                 'created_at' => $campaign->created_at,
             ]);
 
-        return Inertia::render('features/campaigns/CampaignIndexPage', [
+        return Inertia::render('pages/campaigns/CampaignIndexPage', [
             'organizationName' => $organization?->name,
             'campaigns' => $results,
         ]);
@@ -61,7 +61,7 @@ class CampaignPageController extends Controller
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        return Inertia::render('features/campaigns/CampaignCreatePage', [
+        return Inertia::render('pages/campaigns/CampaignCreatePage', [
             'agents' => $agents,
         ]);
     }
@@ -70,7 +70,7 @@ class CampaignPageController extends Controller
     {
         Gate::authorize('view', $campaign);
 
-        return Inertia::render('features/campaigns/CampaignDetailPage', [
+        return Inertia::render('pages/campaigns/CampaignDetailPage', [
             ...$campaigns->snapshot($campaign->loadMissing('agent:id,name')),
         ]);
     }

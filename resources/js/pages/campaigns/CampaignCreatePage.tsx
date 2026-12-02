@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { FeedbackMessage } from '@/components/feedback/FeedbackMessage';
 import { Button } from '@/components/ui/button';
 import { clientRoutes } from '@/constants/client-routes';
-import type { CampaignPreview } from '@/features/campaigns/campaign-types';
+import type { CampaignPreview } from '@/pages/campaigns/campaign-types';
 import AppLayout from '@/layouts/AppLayout';
 import { apiClient } from '@/services/apictrl';
 import { endpoints } from '@/services/endpoints';

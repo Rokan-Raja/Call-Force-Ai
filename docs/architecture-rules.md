@@ -6,7 +6,7 @@ These rules complement [DEVELOPMENT_STANDARDS.md](../DEVELOPMENT_STANDARDS.md). 
 
 - Use Laravel for backend routes, validation, authorization, persistence, and business workflows. Keep controllers focused on HTTP input and output; put reusable domain workflows in services.
 - Keep Filament as the staff/admin UI and Inertia with React and strict TypeScript as the client portal. Do not duplicate staff screens in React or move existing classes solely to match a proposed folder tree.
-- Organize React code by feature under `resources/js/features`, with shared UI in `components/ui`, `components/common`, and `components/feedback`. Keep API concerns in `services`, forms in `formctrl`, and shared helpers/types in their matching folders.
+- Organize React code by feature under `resources/js/pages`, with shared UI in `components/ui`, `components/common`, and `components/feedback`. Keep API concerns in `services`, forms in `formctrl`, and shared helpers/types in their matching folders.
 - Use Inertia page props for portal navigation and server-provided data. Filament remains the staff/admin UI; do not duplicate its server-side tables in React.
 - Do not add React Query, a React data-table layer, or placeholder feature folders while the corresponding API-driven use case is absent. Inertia handles portal page data and Filament handles staff tables.
 - Use Form Requests for API write validation, policies/Gates or role middleware for authorization, Eloquent models for persistence, and API Resources when a resource needs a stable, explicit representation.

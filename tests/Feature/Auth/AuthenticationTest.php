@@ -15,7 +15,7 @@ class AuthenticationTest extends TestCase
     {
         $this->get('/login')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('features/auth/LoginPage'));
+            ->assertInertia(fn (Assert $page) => $page->component('pages/auth/LoginPage'));
 
         foreach (['/register', '/forgot-password', '/settings/profile'] as $path) {
             $this->get($path)->assertNotFound();

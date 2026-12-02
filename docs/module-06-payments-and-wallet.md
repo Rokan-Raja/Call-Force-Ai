@@ -69,7 +69,7 @@ Set `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, and `STRIPE_CURRENCY` using protec
 
 ## Frontend Architecture
 
-The client login, dashboard, and wallet live in `resources/js/features`; API transport, endpoint names, and response types live in `resources/js/services`. Shared form, feedback, and common UI helpers are kept separate from feature pages. Filament remains responsible for all staff/admin interfaces, so React `dataholder`, `ctrlpanel`, and data-table layers are intentionally not added.
+The client login, dashboard, and wallet live in `resources/js/pages`; API transport, endpoint names, and response types live in `resources/js/services`. Shared form, feedback, and common UI helpers are kept separate from feature pages. Filament remains responsible for all staff/admin interfaces, so React `dataholder`, `ctrlpanel`, and data-table layers are intentionally not added.
 
 The client login page at `/login` authenticates through `POST /api/login`, and sign-out uses `POST /api/logout`. Browser registration and settings remain unavailable; client accounts must be provisioned outside that flow.
 

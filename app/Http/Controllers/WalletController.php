@@ -27,7 +27,7 @@ class WalletController extends Controller
             && $organization->status->value === 'active'
             && $wallet !== null;
 
-        return Inertia::render('features/payments/WalletPage', [
+        return Inertia::render('pages/payments/WalletPage', [
             'organization' => $organization ? [
                 'name' => $organization->name,
                 'active' => $canPurchase,

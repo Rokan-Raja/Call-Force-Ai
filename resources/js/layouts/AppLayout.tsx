@@ -1,11 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutDashboard, LogOut, PhoneCall, Radio, Wallet } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, PhoneCall, Radio, Wallet, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
 import { FeedbackMessage } from '@/components/feedback/FeedbackMessage';
 import { clientRoutes } from '@/constants/client-routes';
-import { logoutClient } from '@/features/auth/auth-service';
+import { logoutClient } from '@/pages/auth/auth-service';
 import { ApiRequestError } from '@/services/response';
 import { type SharedData } from '@/types';
 
@@ -16,6 +16,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     const onCampaignPage = page.url.startsWith(clientRoutes.campaigns);
     const pageTitle = onWalletPage ? 'Wallet' : onCampaignPage ? 'Campaigns' : 'Dashboard';
     const [logoutError, setLogoutError] = useState<string | null>(null);
+    const [mobileOpen, setMobileOpen] = useState(false);
 
     async function signOut() {
         setLogoutError(null);
@@ -31,16 +32,33 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     return (
         <div className="min-h-screen bg-slate-950 text-slate-100">
             <div className="flex min-h-screen">
-                <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-950 px-4 py-6 md:flex">
-                    <Link href={clientRoutes.dashboard} className="mb-10 flex items-center gap-3 px-2">
-                        <span className="flex size-10 items-center justify-center rounded-xl bg-blue-500 text-white">
-                            <PhoneCall className="size-5" />
-                        </span>
-                        <span className="font-semibold tracking-tight text-white">Call Force AI</span>
-                    </Link>
+                {mobileOpen && (
+                    <div className="fixed inset-0 z-40 bg-slate-950/70 md:hidden" onClick={() => setMobileOpen(false)} />
+                )}
+                <aside
+                    className={`fixed inset-y-0 left-0 z-50 w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-950 px-4 py-6 md:static md:flex ${
+                        mobileOpen ? 'flex' : 'hidden'
+                    }`}
+                >
+                    <div className="mb-10 flex items-center justify-between px-2">
+                        <Link href={clientRoutes.dashboard} className="flex items-center gap-3">
+                            <span className="flex size-10 items-center justify-center rounded-xl bg-blue-500 text-white">
+                                <PhoneCall className="size-5" />
+                            </span>
+                            <span className="font-semibold tracking-tight text-white">Call Force AI</span>
+                        </Link>
+                        <button
+                            type="button"
+                            className="text-slate-400 hover:text-white md:hidden"
+                            onClick={() => setMobileOpen(false)}
+                            aria-label="Close menu"
+                        >
+                            <X className="size-5" />
+                        </button>
+                    </div>
 
                     <p className="px-3 text-xs font-semibold tracking-widest text-slate-500 uppercase">Workspace</p>
-                    <nav className="mt-3">
+                    <nav className="mt-3" onClick={() => setMobileOpen(false)}>
                         <Link
                             href={clientRoutes.dashboard}
                             className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
@@ -78,10 +96,20 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
                 <div className="flex min-w-0 flex-1 flex-col">
                     <header className="flex h-16 items-center justify-between border-b border-slate-800 px-5 sm:px-8">
-                        <Link href={clientRoutes.dashboard} className="flex items-center gap-2 font-semibold text-white md:hidden">
-                            <PhoneCall className="size-5 text-blue-400" />
-                            Call Force AI
-                        </Link>
+                        <div className="flex items-center gap-3 md:hidden">
+                            <button
+                                type="button"
+                                className="text-slate-300 hover:text-white"
+                                onClick={() => setMobileOpen(true)}
+                                aria-label="Open menu"
+                            >
+                                <Menu className="size-6" />
+                            </button>
+                            <Link href={clientRoutes.dashboard} className="flex items-center gap-2 font-semibold text-white">
+                                <PhoneCall className="size-5 text-blue-400" />
+                                Call Force AI
+                            </Link>
+                        </div>
                         <p className="hidden text-sm text-slate-400 md:block">Client portal</p>
                         <div className="ml-auto flex items-center gap-4">
                             <span className="hidden text-sm text-slate-300 sm:block">{auth.user.name}</span>

@@ -3,7 +3,7 @@ import { ArrowRight, Plus, Radio } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { clientRoutes } from '@/constants/client-routes';
-import type { CampaignStatus, PaginatedCampaigns } from '@/features/campaigns/campaign-types';
+import type { CampaignStatus, PaginatedCampaigns } from '@/pages/campaigns/campaign-types';
 import AppLayout from '@/layouts/AppLayout';
 
 interface CampaignIndexPageProps {

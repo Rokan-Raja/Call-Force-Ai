@@ -221,7 +221,7 @@ class PaymentsAndWalletTest extends TestCase
 
         $response->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('features/payments/WalletPage')
+                ->component('pages/payments/WalletPage')
                 ->where('organization.name', $organization->name)
                 ->where('wallet.balance', '0.00')
                 ->missing('organization.owner_user_id'));

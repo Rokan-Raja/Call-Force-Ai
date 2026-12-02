@@ -22,10 +22,10 @@ class DashboardTest extends TestCase
     public function test_guest_client_portal_requests_redirect_to_client_login()
     {
         $this->get('/app')->assertRedirect('/login');
-        $this->get('/')->assertRedirect('/login');
+        $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page->component('pages/public/LandingPage'));
         $this->get('/login')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('features/auth/LoginPage'));
+            ->assertInertia(fn (Assert $page) => $page->component('pages/auth/LoginPage'));
     }
 
     public function test_authenticated_users_can_visit_the_dashboard()

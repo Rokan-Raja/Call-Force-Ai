@@ -4,15 +4,22 @@ use App\Http\Controllers\Admin\AdminApiAuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\StaffProfileController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Campaigns\CampaignController;
+use App\Http\Controllers\Onboarding\OnboardingController;
 use App\Http\Controllers\Payments\CheckoutController;
 use App\Http\Controllers\Payments\StripeWebhookController;
 use App\Http\Middleware\EnsureClientRole;
+use App\Http\Middleware\EnsureOnboarded;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('web')->group(function () {
+    Route::post('/register', [RegisteredUserController::class, 'store'])
+        ->middleware('throttle:5,1');
     Route::post('/login', [AuthenticatedSessionController::class, 'store']);
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
+        ->middleware(['auth:web', EnsureClientRole::class]);
+    Route::post('/onboarding', [OnboardingController::class, 'store'])
         ->middleware(['auth:web', EnsureClientRole::class]);
 });
 
@@ -30,7 +37,7 @@ Route::middleware('web')->prefix('admin')->group(function () {
 Route::post('/webhooks/stripe', StripeWebhookController::class)
     ->name('api.webhooks.stripe');
 
-Route::middleware(['web', 'auth:web', EnsureClientRole::class])
+Route::middleware(['web', 'auth:web', EnsureClientRole::class, EnsureOnboarded::class])
     ->prefix('v1')
     ->name('api.v1.')
     ->group(function () {

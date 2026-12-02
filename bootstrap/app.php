@@ -1,10 +1,11 @@
 <?php
 
-use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\EnsureOnboarded;
 use App\Http\Middleware\EnsureStaffRole;
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Support\ApiResponse;
-use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -29,12 +30,12 @@ return Application::configure(basePath: dirname(__DIR__))
         );
         $middleware->alias([
             'staff' => EnsureStaffRole::class,
+            'onboarded' => EnsureOnboarded::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request, Throwable $exception): bool =>
-                $request->is('api/*') || $request->expectsJson()
+            fn (Request $request, Throwable $exception): bool => $request->is('api/*') || $request->expectsJson()
         );
 
         $exceptions->render(function (ValidationException $exception, Request $request) {

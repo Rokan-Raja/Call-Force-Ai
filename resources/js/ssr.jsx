@@ -10,7 +10,7 @@ createServer((page) =>
         page,
         render: ReactDOMServer.renderToString,
         resolve: (name) => {
-            const pages = import.meta.glob('./features/**/*.tsx', {
+            const pages = import.meta.glob('./pages/**/*.tsx', {
                 eager: true,
             });
             return pages[`./${name}.tsx`];

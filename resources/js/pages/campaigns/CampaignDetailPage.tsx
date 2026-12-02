@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { FeedbackMessage } from '@/components/feedback/FeedbackMessage';
 import { Button } from '@/components/ui/button';
 import { clientRoutes } from '@/constants/client-routes';
-import type { CampaignContactStatus, CampaignSnapshot, CampaignStatus } from '@/features/campaigns/campaign-types';
+import type { CampaignContactStatus, CampaignSnapshot, CampaignStatus } from '@/pages/campaigns/campaign-types';
 import AppLayout from '@/layouts/AppLayout';
 import { apiClient } from '@/services/apictrl';
 import { endpoints } from '@/services/endpoints';

@@ -1,10 +1,10 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import axios from 'axios';
 import { LoaderCircle } from 'lucide-react';
 
 import { FeedbackMessage } from '@/components/feedback/FeedbackMessage';
 import { Button } from '@/components/ui/button';
-import { loginClient } from '@/features/auth/auth-service';
+import { loginClient } from '@/pages/auth/auth-service';
 import { useFormController } from '@/formctrl/useFormController';
 import { ApiRequestError } from '@/services/response';
 
@@ -115,7 +115,12 @@ export default function LoginPage() {
                         </Button>
                     </form>
 
-                    <p className="mt-6 text-center text-xs text-slate-500">Need an account? Contact your administrator.</p>
+                    <p className="mt-6 text-center text-xs text-slate-500">
+                        Need an account?{' '}
+                        <Link href="/signup" className="text-blue-300 hover:text-blue-200">
+                            Create one
+                        </Link>
+                    </p>
                 </section>
             </main>
         </>

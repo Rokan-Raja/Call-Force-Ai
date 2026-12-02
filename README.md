@@ -74,7 +74,7 @@ The standard API envelope remains `{ "message": "...", "data": ..., "error": fal
 ## Decisions
 
 - Filament serves staff/admin workflows; the client portal uses Inertia with React and TypeScript.
-- Client React pages are feature-organized under `resources/js/features`; shared API client/response code is under `resources/js/services`.
+- Client React pages are feature-organized under `resources/js/pages`; shared API client/response code is under `resources/js/services`.
 - Do not add React Query or React table state for staff workflows while Inertia and Filament already serve their respective use cases.
 - Keep the existing `{message, data, error}` API contract for all endpoints, including `/api/v1`.
 - Use Inertia for page navigation and server-provided page data. Use the typed Axios client for JSON APIs; do not add a query-cache dependency without an API-driven use case.
