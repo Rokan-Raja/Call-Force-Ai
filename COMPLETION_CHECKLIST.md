@@ -30,8 +30,8 @@ Development conventions are documented in [DEVELOPMENT_STANDARDS.md](DEVELOPMENT
 | 4. Agents | [module-04-agents.md](docs/module-04-agents.md) | Implemented and verified | Pending approval |
 | 5. Packages | [module-05-packages.md](docs/module-05-packages.md) | Implemented and verified | Pending approval |
 | 6. Payments and Wallet | [module-06-payments-and-wallet.md](docs/module-06-payments-and-wallet.md) | Implemented and verified | Approved |
-| 7. Finance | [module-07-finance.md](docs/module-07-finance.md) | Implemented and verified | Pending approval |
-| 8. Campaigns | [module-08-campaigns.md](docs/module-08-campaigns.md) | Not started | No |
+| 7. Finance | [module-07-finance.md](docs/module-07-finance.md) | Implemented and verified | Approved |
+| 8. Campaigns | [module-08-campaigns.md](docs/module-08-campaigns.md) | Implemented and verified | Pending approval |
 | 9. Demo Data and Performance | [module-09-demo-data-and-performance.md](docs/module-09-demo-data-and-performance.md) | Not started | No |
 
 ## Per-Module Completion Report
@@ -170,24 +170,25 @@ For each implemented module, replace the module row status and add the report be
 - [x] Full test suite passed after client-login update: 77 tests, 397 assertions
 - [x] Targeted Pint and whitespace checks passed
 - [x] Finance workflow and role access verified
-- [ ] Completion approved
+- [x] Completion approved
 
 ### Module 8: Campaigns
 
-- [ ] Requirements reviewed
-- [ ] Database changes completed
-- [ ] Models and relationships completed
-- [ ] Factories/seeders completed
-- [ ] Form Requests completed
-- [ ] Services completed
-- [ ] Controllers/API endpoints completed
-- [ ] Policies/permissions completed
-- [ ] React/Filament UI completed
-- [ ] Loading/error/empty states completed
-- [ ] Feature tests completed
-- [ ] Migrations executed
-- [ ] Tests executed
-- [ ] Workflow verified
+- [x] Requirements and Module 8 plan reviewed
+- [x] Database changes completed in additive campaigns and campaign_contacts tables
+- [x] Models and relationships completed
+- [x] Factories/seeders not required; campaign demo data deferred to Module 9
+- [x] Form Requests completed for contact preview and campaign creation
+- [x] Services completed for parsing, creation, lifecycle controls, progress, and reporting
+- [x] Client API endpoints and Inertia page routes completed
+- [x] CampaignPolicy enforces client organization ownership
+- [x] React client campaign list, creation, and detail pages completed
+- [x] Validation, error, empty, success, progress, and action feedback provided
+- [x] Focused Campaign tests passed: 13 tests, 55 assertions
+- [x] Campaign migrations executed on the configured database
+- [x] Full Laravel suite passed: 90 tests, 452 assertions
+- [x] TypeScript, client/SSR builds, ESLint, targeted Pint, and Prettier checks passed
+- [x] Campaign creation, queue status transitions, recovery, controls, ownership, and report workflow verified
 - [ ] Completion approved
 
 ### Module 9: Demo Data and Performance

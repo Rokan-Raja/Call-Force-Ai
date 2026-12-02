@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminApiAuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\StaffProfileController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Campaigns\CampaignController;
 use App\Http\Controllers\Payments\CheckoutController;
 use App\Http\Controllers\Payments\StripeWebhookController;
 use App\Http\Middleware\EnsureClientRole;
@@ -33,6 +34,20 @@ Route::middleware(['web', 'auth:web', EnsureClientRole::class])
     ->prefix('v1')
     ->name('api.v1.')
     ->group(function () {
+        Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+        Route::post('/campaigns/contacts/preview', [CampaignController::class, 'preview'])
+            ->name('campaigns.contacts.preview');
+        Route::post('/campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
+        Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
+        Route::post('/campaigns/{campaign}/pause', [CampaignController::class, 'pause'])
+            ->name('campaigns.pause');
+        Route::post('/campaigns/{campaign}/resume', [CampaignController::class, 'resume'])
+            ->name('campaigns.resume');
+        Route::post('/campaigns/{campaign}/stop', [CampaignController::class, 'stop'])
+            ->name('campaigns.stop');
+        Route::get('/campaigns/{campaign}/report', [CampaignController::class, 'report'])
+            ->name('campaigns.report');
+
         Route::post('/payments/checkout', CheckoutController::class)
             ->middleware('throttle:10,1')
             ->name('payments.checkout');

@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented and verified; pending user approval.
+Implemented and verified; approved when the user requested the next module.
 
 ## Goal
 
@@ -54,5 +54,5 @@ Implement per-call financial ledger records, profit/loss reporting, totals, and 
 - No React page or API endpoint was added; staff finance reporting follows the approved Filament architecture.
 - Call transaction amounts are assumed to share one reporting currency because the existing ledger has no per-row currency field.
 - Organization profitability is an all-time summary; date filters apply to the per-call ledger.
-- Suggested next module: Module 8, Campaigns, after approval.
+- Suggested next module: Module 8, Campaigns (now in progress).
 

@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutDashboard, LogOut, PhoneCall, Wallet } from 'lucide-react';
+import { LayoutDashboard, LogOut, PhoneCall, Radio, Wallet } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
@@ -13,7 +13,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     const page = usePage<SharedData>();
     const { auth } = page.props;
     const onWalletPage = page.url.startsWith(clientRoutes.wallet);
-    const pageTitle = onWalletPage ? 'Wallet' : 'Dashboard';
+    const onCampaignPage = page.url.startsWith(clientRoutes.campaigns);
+    const pageTitle = onWalletPage ? 'Wallet' : onCampaignPage ? 'Campaigns' : 'Dashboard';
     const [logoutError, setLogoutError] = useState<string | null>(null);
 
     async function signOut() {
@@ -43,7 +44,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         <Link
                             href={clientRoutes.dashboard}
                             className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                                onWalletPage ? 'text-slate-400 hover:bg-slate-900 hover:text-white' : 'bg-blue-500/10 text-blue-300'
+                                onWalletPage || onCampaignPage ? 'text-slate-400 hover:bg-slate-900 hover:text-white' : 'bg-blue-500/10 text-blue-300'
                             }`}
                         >
                             <LayoutDashboard className="size-4" />
@@ -57,6 +58,15 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         >
                             <Wallet className="size-4" />
                             Wallet
+                        </Link>
+                        <Link
+                            href={clientRoutes.campaigns}
+                            className={`mt-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                                onCampaignPage ? 'bg-blue-500/10 text-blue-300' : 'text-slate-400 hover:bg-slate-900 hover:text-white'
+                            }`}
+                        >
+                            <Radio className="size-4" />
+                            Campaigns
                         </Link>
                     </nav>
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Campaigns\CampaignPageController;
 use App\Http\Controllers\WalletController;
 use App\Http\Middleware\EnsureClientRole;
 use Illuminate\Http\Request;
@@ -30,6 +31,9 @@ Route::middleware(['auth:web', EnsureClientRole::class])->group(function () {
     })->name('dashboard');
 
     Route::get('/app/wallet', WalletController::class)->name('wallet.show');
+    Route::get('/app/campaigns', [CampaignPageController::class, 'index'])->name('campaigns.index');
+    Route::get('/app/campaigns/create', [CampaignPageController::class, 'create'])->name('campaigns.create');
+    Route::get('/app/campaigns/{campaign}', [CampaignPageController::class, 'show'])->name('campaigns.show');
 
     Route::redirect('/dashboard', '/app');
 });
