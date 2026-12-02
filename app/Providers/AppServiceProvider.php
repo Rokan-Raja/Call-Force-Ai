@@ -24,6 +24,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::define('view-dashboard', fn (User $user): bool => $user->isStaff());
 
+        Gate::define('view-organizations', fn (User $user): bool => $user->isStaff());
+
         Gate::define('manage-organizations', fn (User $user): bool =>
             $user->isSuperAdmin() || $user->isSupport());
 

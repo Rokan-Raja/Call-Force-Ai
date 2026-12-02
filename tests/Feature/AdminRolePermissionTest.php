@@ -5,9 +5,13 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Support\ApiResponse;
+use Filament\Facades\Filament;
+use Filament\Pages\Auth\Login;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class AdminRolePermissionTest extends TestCase
@@ -97,6 +101,28 @@ class AdminRolePermissionTest extends TestCase
         ]);
 
         $this->assertGuest('admin');
+    }
+
+    public function test_staff_can_log_in_through_the_filament_admin_page(): void
+    {
+        $staff = User::factory()->superAdmin()->create([
+            'email' => 'admin-login@example.test',
+            'password' => 'correct-password',
+        ]);
+
+        $this->get('/admin/login')->assertOk();
+
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(Login::class)
+            ->fillForm([
+                'email' => $staff->email,
+                'password' => 'correct-password',
+            ])
+            ->call('authenticate')
+            ->assertRedirect('/admin');
+
+        $this->assertAuthenticatedAs($staff, 'admin');
     }
 
     public function test_staff_api_profile_requires_staff_authentication(): void
@@ -248,7 +274,7 @@ class AdminRolePermissionTest extends TestCase
 
     public function test_api_validation_errors_use_the_standard_response(): void
     {
-        Route::post('/api/test-validation', function (\Illuminate\Http\Request $request) {
+        Route::post('/api/test-validation', function (Request $request) {
             $request->validate([
                 'email' => ['required', 'email'],
             ]);
