@@ -6,7 +6,9 @@ These rules complement [DEVELOPMENT_STANDARDS.md](../DEVELOPMENT_STANDARDS.md). 
 
 - Use Laravel for backend routes, validation, authorization, persistence, and business workflows. Keep controllers focused on HTTP input and output; put reusable domain workflows in services.
 - Keep Filament as the staff/admin UI and Inertia with React and strict TypeScript as the client portal. Do not duplicate staff screens in React or move existing classes solely to match a proposed folder tree.
-- Follow the existing backend namespaces and frontend folders (`components`, `hooks`, `layouts`, `lib`, `pages`, and `types`). Add feature-specific folders only when there is a real feature to organize.
+- Organize React code by feature under `resources/js/features`, with shared UI in `components/ui`, `components/common`, and `components/feedback`. Keep API concerns in `services`, forms in `formctrl`, and shared helpers/types in their matching folders.
+- Use Inertia page props for portal navigation and server-provided data. Filament remains the staff/admin UI; do not duplicate its server-side tables in React.
+- Do not add React Query, a React data-table layer, or placeholder feature folders while the corresponding API-driven use case is absent. Inertia handles portal page data and Filament handles staff tables.
 - Use Form Requests for API write validation, policies/Gates or role middleware for authorization, Eloquent models for persistence, and API Resources when a resource needs a stable, explicit representation.
 - Keep business modules separate. Implement one approved module at a time and update the root completion log.
 
@@ -23,14 +25,14 @@ These rules complement [DEVELOPMENT_STANDARDS.md](../DEVELOPMENT_STANDARDS.md). 
   ```
 
 - Errors keep the same keys, set `error` to `true`, and use an appropriate HTTP status. Validation field errors go in `data`; do not expose traces, credentials, or internal exception details.
-- Use `App\Support\ApiResponse` for controller responses and the centralized API exception rendering in `bootstrap/app.php` for framework exceptions. Preserve the existing Inertia redirect-and-validation contract for browser form submissions.
+- Use `App\Support\ApiResponse` for controller responses and the centralized API exception rendering in `bootstrap/app.php` for framework exceptions. Browser client auth/settings screens and routes are intentionally removed; client session auth remains available through `/api/login` and `/api/logout`, while Filament retains staff login.
 - New versioned endpoints use the `/api/v1` prefix. Existing unversioned endpoints and their response behavior remain compatible; versioning does not introduce a second envelope.
 - Existing session-authenticated APIs use the web session and CSRF middleware. Protect staff endpoints with the admin guard and staff authorization; never treat frontend visibility as authorization.
 - Paginate collection endpoints and validate all client-provided filters and writes on the server.
 
 ## React and TypeScript
 
-- Use Inertia page props for server-rendered portal navigation and data. Use the typed Axios client in `resources/js/lib/api-client.ts` only for JSON API interactions.
+- Use Inertia page props for server-rendered portal navigation and data. Use the typed Axios client in `resources/js/services/apictrl.ts` only for JSON API interactions.
 - Type API payloads and keep the `{ message, data, error }` contract explicit. Preserve the HTTP status and server message on failures; do not convert failed requests into successful empty data.
 - Use React Hook Form for form state and Zod for client-side feedback where useful. Server validation remains authoritative; map the `data` field-error object into form errors.
 - Keep loading, error, empty, and success states appropriate to the workflow. Do not add a query cache or generic table layer until an actual API-driven use case requires it.

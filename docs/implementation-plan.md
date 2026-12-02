@@ -76,10 +76,12 @@ Bonus items are separate optional modules:
 
 ### Module 6: Payments and Wallet
 
-- Create wallet, wallet transaction, and payment tables.
-- Integrate Stripe Checkout test mode.
-- Store gateway credentials encrypted and redact them from responses.
-- Add webhook signature verification and event idempotency.
+- Reuse existing wallet, wallet transaction, package, and package purchase tables.
+- Add one-client-to-one-organization ownership and staff assignment; client accounts are provisioned outside the browser flow.
+- Integrate Stripe Checkout through protected environment configuration.
+- Store provider event IDs under a unique constraint and make wallet crediting transactional/idempotent.
+- Verify webhook signatures, session references, price, currency, and paid status.
+- Add the client wallet/package purchase experience and staff assignment for existing clients.
 
 ### Module 7: Finance
 

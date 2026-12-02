@@ -45,11 +45,11 @@ See [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) for the repository's AP
    npm run dev
    ```
 
-   The client portal is available at `/app` (the root URL redirects there), with client sign-in at `/login`. The Filament admin panel is at `/admin`.
+   The client portal is available at `/app` after a client session is established through `POST /api/login`. The Filament admin panel is at `/admin`.
 
 ## Admin access
 
-Newly registered users receive the `client` role.
+Client accounts must be provisioned outside the browser flow and assigned to an organization by staff.
 
 Run the database seeder to create demo staff accounts:
 
@@ -67,13 +67,15 @@ The demo password for all seeded accounts is `password`:
 
 Admin sessions use the `admin` guard and Filament only permits `super_admin`, `finance`, and `support` users. Client portal routes use the `web` guard and require the `client` role.
 
-Both client and admin JSON APIs use the standard response envelope and cookie-based sessions. Client sign-in is available as `POST /api/login` (also supported by JSON requests to `POST /login`); client sign-out is `POST /api/logout`. Admin sign-in is `POST /api/admin/login`; authenticated staff endpoints are `GET /api/admin/me`, `GET /api/admin/dashboard`, and `POST /api/admin/logout`. API authentication is rate-limited where credentials are checked and uses the web session/CSRF middleware. Browser/Inertia form submissions to `/login` keep their redirect-and-validation behavior.
+Both client and admin JSON APIs use the standard response envelope and cookie-based sessions. Client sign-in is `POST /api/login`; client sign-out is `POST /api/logout`. Admin sign-in is `POST /api/admin/login`; authenticated staff endpoints are `GET /api/admin/me`, `GET /api/admin/dashboard`, and `POST /api/admin/logout`. API authentication is rate-limited where credentials are checked and uses the web session/CSRF middleware. Browser auth, registration, password-reset, verification, and settings routes have been removed.
 
 The standard API envelope remains `{ "message": "...", "data": ..., "error": false }` for success and the same shape with `error: true` for errors. The versioned staff dashboard example is `GET /api/v1/admin/dashboard`; existing unversioned API routes remain supported.
 
 ## Decisions
 
 - Filament serves staff/admin workflows; the client portal uses Inertia with React and TypeScript.
+- Client React pages are feature-organized under `resources/js/features`; shared API client/response code is under `resources/js/services`.
+- Do not add React Query or React table state for staff workflows while Inertia and Filament already serve their respective use cases.
 - Keep the existing `{message, data, error}` API contract for all endpoints, including `/api/v1`.
 - Use Inertia for page navigation and server-provided page data. Use the typed Axios client for JSON APIs; do not add a query-cache dependency without an API-driven use case.
 - Implement only the approved module at a time; payment processing and other future business modules remain separate.
@@ -86,4 +88,4 @@ The default queue connection is the database driver. Run a worker when processin
 php artisan queue:work
 ```
 
-Staff authentication, dashboard, organization management, agent management, and package management are implemented. Payments, finance, and campaigns remain to be built.
+Staff authentication, dashboard, organization management, agent management, package management, and payments/wallet are implemented. Finance and campaigns remain to be built.

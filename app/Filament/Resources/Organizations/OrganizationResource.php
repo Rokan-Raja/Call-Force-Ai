@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\Organizations;
 
 use App\Enums\OrganizationStatus;
+use App\Enums\UserRole;
 use App\Filament\Resources\Organizations\RelationManagers\AgentsRelationManager;
 use App\Models\Organization;
+use App\Models\User;
 use App\Services\OrganizationService;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -38,6 +40,28 @@ class OrganizationResource extends Resource
                         Forms\Components\TextInput::make('name')
                             ->required()
                             ->maxLength(255),
+                        Forms\Components\Select::make('owner_user_id')
+                            ->label('Client account')
+                            ->placeholder('Unassigned')
+                            ->searchable()
+                            ->options(function (?Organization $record): array {
+                                return User::query()
+                                    ->where('role', UserRole::Client->value)
+                                    ->where(function (Builder $query) use ($record): void {
+                                        $query->whereDoesntHave('ownedOrganization');
+
+                                        if ($record?->owner_user_id) {
+                                            $query->orWhereKey($record->owner_user_id);
+                                        }
+                                    })
+                                    ->orderBy('name')
+                                    ->get()
+                                    ->mapWithKeys(fn (User $user): array => [
+                                        $user->getKey() => "{$user->name} ({$user->email})",
+                                    ])
+                                    ->all();
+                            })
+                            ->helperText('A client account can own only one organization.'),
                         Forms\Components\Select::make('status')
                             ->options(OrganizationStatus::options())
                             ->required()
@@ -76,6 +100,9 @@ class OrganizationResource extends Resource
                 Infolists\Components\Section::make('Organization')
                     ->schema([
                         Infolists\Components\TextEntry::make('name'),
+                        Infolists\Components\TextEntry::make('owner.name')
+                            ->label('Client account')
+                            ->placeholder('Unassigned'),
                         Infolists\Components\TextEntry::make('status')
                             ->badge()
                             ->formatStateUsing(fn (OrganizationStatus $state): string => $state->label()),
@@ -120,6 +147,11 @@ class OrganizationResource extends Resource
                     ->searchable(['name', 'contact_name', 'contact_email'])
                     ->sortable()
                     ->url(fn (Organization $record): string => static::getUrl('view', ['record' => $record])),
+                Tables\Columns\TextColumn::make('owner.name')
+                    ->label('Client account')
+                    ->searchable()
+                    ->placeholder('Unassigned')
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('contact_email')
                     ->label('Contact email')
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -249,6 +281,7 @@ class OrganizationResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
+            ->with('owner')
             ->with('wallet')
             ->withCount('agents');
     }

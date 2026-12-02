@@ -7,68 +7,40 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class AuthenticatedSessionController extends Controller
 {
     /**
-     * Show the login page.
-     */
-    public function create(Request $request): Response
-    {
-        return Inertia::render('auth/login', [
-            'canResetPassword' => Route::has('password.request'),
-            'status' => $request->session()->get('status'),
-        ]);
-    }
-
-    /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse|JsonResponse
+    public function store(LoginRequest $request): JsonResponse
     {
-        if ($request->isApiRequest()) {
-            if (! $request->attemptAuthentication()) {
-                return ApiResponse::error(null, 'Invalid credentials.', 401);
-            }
-        } else {
-            $request->authenticate();
+        if (! $request->attemptAuthentication()) {
+            return ApiResponse::error(null, 'Invalid credentials.', 401);
         }
 
         $request->session()->regenerate();
+        $user = Auth::guard('web')->user();
 
-        if ($request->isApiRequest()) {
-            $user = Auth::guard('web')->user();
-
-            return ApiResponse::success([
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role->value,
-            ], 'Login successful.');
-        }
-
-        return redirect()->intended(route('dashboard', absolute: false));
+        return ApiResponse::success([
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role->value,
+        ], 'Login successful.');
     }
 
     /**
      * Destroy an authenticated session.
      */
-    public function destroy(Request $request): RedirectResponse|JsonResponse
+    public function destroy(Request $request): JsonResponse
     {
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        if ($request->is('api/*') || $request->expectsJson()) {
-            return ApiResponse::success(null, 'Logout successful.');
-        }
-
-        return redirect('/');
+        return ApiResponse::success(null, 'Logout successful.');
     }
 }

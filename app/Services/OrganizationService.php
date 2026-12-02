@@ -3,10 +3,13 @@
 namespace App\Services;
 
 use App\Enums\OrganizationStatus;
+use App\Enums\UserRole;
 use App\Models\Organization;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrganizationService
@@ -14,6 +17,7 @@ class OrganizationService
     public function create(array $data): Organization
     {
         Gate::authorize('create', Organization::class);
+        $this->validateOwnerAssignment($data['owner_user_id'] ?? null);
 
         return DB::transaction(function () use ($data): Organization {
             $organization = Organization::query()->create($data);
@@ -26,12 +30,41 @@ class OrganizationService
     public function update(Organization $organization, array $data): Organization
     {
         Gate::authorize('update', $organization);
+        $this->validateOwnerAssignment($data['owner_user_id'] ?? null, $organization);
 
         return DB::transaction(function () use ($organization, $data): Organization {
             $organization->update($data);
 
             return $organization->refresh();
         });
+    }
+
+    private function validateOwnerAssignment(mixed $ownerUserId, ?Organization $organization = null): void
+    {
+        if ($ownerUserId === null || $ownerUserId === '') {
+            return;
+        }
+
+        if (! is_int($ownerUserId) && (! is_string($ownerUserId) || ! ctype_digit($ownerUserId))) {
+            throw ValidationException::withMessages([
+                'owner_user_id' => 'Select an unassigned client account.',
+            ]);
+        }
+
+        $validClient = User::query()
+            ->whereKey($ownerUserId)
+            ->where('role', UserRole::Client->value)
+            ->exists();
+        $alreadyAssigned = Organization::withTrashed()
+            ->where('owner_user_id', $ownerUserId)
+            ->when($organization, fn (Builder $query): Builder => $query->whereKeyNot($organization->getKey()))
+            ->exists();
+
+        if (! $validClient || $alreadyAssigned) {
+            throw ValidationException::withMessages([
+                'owner_user_id' => 'Select an unassigned client account.',
+            ]);
+        }
     }
 
     /**

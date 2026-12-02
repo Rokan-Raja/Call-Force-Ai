@@ -24,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+        $middleware->redirectGuestsTo(
+            fn (Request $request): string => $request->is('admin*') ? '/admin/login' : '/',
+        );
         $middleware->alias([
             'staff' => EnsureStaffRole::class,
         ]);

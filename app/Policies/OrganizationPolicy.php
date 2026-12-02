@@ -17,6 +17,11 @@ class OrganizationPolicy
         return $user->can('view-organizations');
     }
 
+    public function viewWallet(User $user, Organization $organization): bool
+    {
+        return $user->isClient() && $organization->owner_user_id === $user->getKey();
+    }
+
     public function create(User $user): bool
     {
         return $user->can('manage-organizations');

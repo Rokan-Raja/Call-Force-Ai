@@ -10,24 +10,11 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_login_screen_can_be_rendered()
+    public function test_browser_auth_and_settings_routes_are_removed(): void
     {
-        $response = $this->get('/login');
-
-        $response->assertStatus(200);
-    }
-
-    public function test_users_can_authenticate_using_the_login_screen()
-    {
-        $user = User::factory()->create();
-
-        $response = $this->post('/login', [
-            'email' => $user->email,
-            'password' => 'password',
-        ]);
-
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        foreach (['/login', '/register', '/forgot-password', '/settings/profile'] as $path) {
+            $this->get($path)->assertNotFound();
+        }
     }
 
     public function test_client_api_login_returns_the_standard_success_envelope(): void
@@ -50,25 +37,6 @@ class AuthenticationTest extends TestCase
             ]);
 
         $this->assertAuthenticatedAs($user, 'web');
-    }
-
-    public function test_json_login_at_the_existing_login_route_returns_the_standard_envelope(): void
-    {
-        $user = User::factory()->client()->create();
-
-        $this->postJson('/login', [
-            'email' => $user->email,
-            'password' => 'password',
-        ])
-            ->assertOk()
-            ->assertJson([
-                'message' => 'Login successful.',
-                'error' => false,
-                'data' => [
-                    'email' => $user->email,
-                    'role' => 'client',
-                ],
-            ]);
     }
 
     public function test_client_api_login_returns_standard_error_for_invalid_credentials(): void
@@ -100,28 +68,6 @@ class AuthenticationTest extends TestCase
                 'error',
             ])
             ->assertJsonPath('error', true);
-    }
-
-    public function test_users_can_not_authenticate_with_invalid_password()
-    {
-        $user = User::factory()->create();
-
-        $this->post('/login', [
-            'email' => $user->email,
-            'password' => 'wrong-password',
-        ]);
-
-        $this->assertGuest();
-    }
-
-    public function test_users_can_logout()
-    {
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->post('/logout');
-
-        $this->assertGuest();
-        $response->assertRedirect('/');
     }
 
     public function test_client_api_logout_returns_the_standard_success_envelope(): void

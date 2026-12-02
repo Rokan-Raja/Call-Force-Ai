@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\AdminApiAuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\StaffProfileController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Payments\CheckoutController;
+use App\Http\Controllers\Payments\StripeWebhookController;
 use App\Http\Middleware\EnsureClientRole;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +25,18 @@ Route::middleware('web')->prefix('admin')->group(function () {
         Route::get('/dashboard', DashboardController::class);
     });
 });
+
+Route::post('/webhooks/stripe', StripeWebhookController::class)
+    ->name('api.webhooks.stripe');
+
+Route::middleware(['web', 'auth:web', EnsureClientRole::class])
+    ->prefix('v1')
+    ->name('api.v1.')
+    ->group(function () {
+        Route::post('/payments/checkout', CheckoutController::class)
+            ->middleware('throttle:10,1')
+            ->name('payments.checkout');
+    });
 
 Route::middleware(['web', 'auth:admin', 'staff'])
     ->prefix('v1/admin')

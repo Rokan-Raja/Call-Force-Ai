@@ -15,6 +15,7 @@ class PackagePurchase extends Model
         'organization_id',
         'package_id',
         'amount',
+        'currency',
         'credits',
         'status',
         'gateway',

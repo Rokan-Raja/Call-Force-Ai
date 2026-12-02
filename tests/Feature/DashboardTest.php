@@ -11,14 +11,18 @@ class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_root_redirects_to_the_client_portal()
+    public function test_authenticated_clients_are_redirected_to_the_client_portal_from_root()
     {
-        $this->get('/')->assertRedirect('/app');
+        $this->actingAs(User::factory()->client()->create())
+            ->get('/')
+            ->assertRedirect('/app');
     }
 
-    public function test_guests_are_redirected_to_the_client_login_page()
+    public function test_guest_client_portal_requests_redirect_to_api_only_authentication_notice()
     {
-        $this->get('/app')->assertRedirect('/login');
+        $this->get('/app')->assertRedirect('/');
+        $this->get('/')->assertUnauthorized()
+            ->assertSee('Client authentication is available through the API.');
     }
 
     public function test_authenticated_users_can_visit_the_dashboard()
