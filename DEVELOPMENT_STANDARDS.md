@@ -1,6 +1,6 @@
 # Call Force AI Development Standards
 
-These standards apply to every module. Follow existing project conventions and keep changes limited to the approved module.
+These standards apply to every module. Follow existing project conventions and keep changes limited to the approved module. See [architecture rules](docs/architecture-rules.md) for the application structure and versioning conventions.
 
 ## 1. Module Workflow
 
@@ -47,6 +47,7 @@ Error responses use the same top-level keys and set `error` to `true`. Use an ap
 ```
 
 - Keep successful `data` typed to the endpoint's documented shape; use `null` when an error has no structured details.
+- All API versions keep this same envelope. New versioned routes use `/api/v1`; preserve existing unversioned paths and response behavior.
 - Never return exception traces, secrets, or internal implementation details to clients.
 - Add feature tests for response shape, status codes, validation, authentication, and authorization.
 - Client and admin API login success return the authenticated user profile under `data`; invalid credentials return HTTP 401 with `data: null` and a generic message.

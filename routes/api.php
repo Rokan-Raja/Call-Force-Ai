@@ -23,3 +23,10 @@ Route::middleware('web')->prefix('admin')->group(function () {
         Route::get('/dashboard', DashboardController::class);
     });
 });
+
+Route::middleware(['web', 'auth:admin', 'staff'])
+    ->prefix('v1/admin')
+    ->name('api.v1.admin.')
+    ->group(function () {
+        Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    });

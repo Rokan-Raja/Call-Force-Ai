@@ -2,7 +2,7 @@
 
 Call Force AI is a single Laravel application with a Filament admin panel and a React client portal powered by Inertia.
 
-See [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) for the repository's API contract, authorization, schema, testing, and module workflow standards.
+See [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) for the repository's API contract and module workflow, and [docs/architecture-rules.md](docs/architecture-rules.md) for the architecture and API versioning rules.
 
 ## Requirements
 
@@ -69,6 +69,15 @@ Admin sessions use the `admin` guard and Filament only permits `super_admin`, `f
 
 Both client and admin JSON APIs use the standard response envelope and cookie-based sessions. Client sign-in is available as `POST /api/login` (also supported by JSON requests to `POST /login`); client sign-out is `POST /api/logout`. Admin sign-in is `POST /api/admin/login`; authenticated staff endpoints are `GET /api/admin/me`, `GET /api/admin/dashboard`, and `POST /api/admin/logout`. API authentication is rate-limited where credentials are checked and uses the web session/CSRF middleware. Browser/Inertia form submissions to `/login` keep their redirect-and-validation behavior.
 
+The standard API envelope remains `{ "message": "...", "data": ..., "error": false }` for success and the same shape with `error: true` for errors. The versioned staff dashboard example is `GET /api/v1/admin/dashboard`; existing unversioned API routes remain supported.
+
+## Decisions
+
+- Filament serves staff/admin workflows; the client portal uses Inertia with React and TypeScript.
+- Keep the existing `{message, data, error}` API contract for all endpoints, including `/api/v1`.
+- Use Inertia for page navigation and server-provided page data. Use the typed Axios client for JSON APIs; do not add a query-cache dependency without an API-driven use case.
+- Implement only the approved module at a time; payment processing and other future business modules remain separate.
+
 ## Queues
 
 The default queue connection is the database driver. Run a worker when processing queued jobs:
@@ -77,4 +86,4 @@ The default queue connection is the database driver. Run a worker when processin
 php artisan queue:work
 ```
 
-The staff dashboard and role-based admin authentication are implemented. Organization management, agents, packages, payments, finance, and campaigns remain to be built.
+Staff authentication, dashboard, organization management, and agent management are implemented. Packages, payments, finance, and campaigns remain to be built.

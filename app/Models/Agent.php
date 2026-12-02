@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\AgentCallType;
+use App\Enums\AgentDirection;
+use App\Enums\AgentStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,8 +18,26 @@ class Agent extends Model
     protected $fillable = [
         'organization_id',
         'name',
+        'phone_number',
+        'voice',
+        'languages',
         'status',
+        'direction',
+        'call_type',
+        'transfer_enabled',
+        'transfer_number',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => AgentStatus::class,
+            'direction' => AgentDirection::class,
+            'call_type' => AgentCallType::class,
+            'languages' => 'array',
+            'transfer_enabled' => 'boolean',
+        ];
+    }
 
     public function organization(): BelongsTo
     {

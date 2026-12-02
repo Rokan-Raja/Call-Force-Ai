@@ -32,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-agents', fn (User $user): bool =>
             $user->isSuperAdmin() || $user->isSupport());
 
+        Gate::define('view-agents', fn (User $user): bool => $user->isStaff());
+
         Gate::define('manage-packages', fn (User $user): bool =>
             $user->isSuperAdmin() || $user->isFinance());
 
