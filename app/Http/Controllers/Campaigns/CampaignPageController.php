@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Campaigns;
 
-use App\Http\Controllers\Controller;
 use App\Enums\AgentDirection;
 use App\Enums\AgentStatus;
 use App\Enums\OrganizationStatus;
+use App\Http\Controllers\Controller;
 use App\Models\Agent;
 use App\Models\Campaign;
 use App\Services\CampaignService;

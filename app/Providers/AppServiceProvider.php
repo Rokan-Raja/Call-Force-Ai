@@ -46,5 +46,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-campaigns', fn (User $user): bool => $user->isSuperAdmin() || $user->isSupport());
 
         Gate::define('manage-staff', fn (User $user): bool => $user->isSuperAdmin());
+
+        Gate::define('view-audit-logs', fn (User $user): bool => $user->isSuperAdmin());
     }
 }

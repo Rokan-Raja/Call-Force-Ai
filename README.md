@@ -109,8 +109,26 @@ The standard API envelope remains `{ "message": "...", "data": ..., "error": fal
 - Store sensitive data securely: passwords are hashed, gateway keys are encrypted, and client profile phone numbers are encrypted at rest.
 - The client portal authenticates JSON APIs with Laravel Sanctum Bearer tokens (issued on login/register, stored client-side, sent as `Authorization: Bearer`, revoked on logout). Inertia page loads keep using the session; the portal fetches data from `/api/v1` (dashboard, wallet, agents, campaigns) while only the public site uses Inertia web data.
 - Implement only the approved module at a time; payment processing and other future business modules remain separate.
-- Skipped the optional bonus items (audit log, admin 2FA, queued monthly finance email) to focus on the required scope; password reset and email verification were removed by design.
+- Skipped the optional bonus item (queued monthly finance email); password reset and email verification were removed by design.
+- Bonus audit log and admin Google 2FA are implemented (see Security).
 - Stripe runs in test/sandbox mode with `STRIPE_SECRET` (`sk_test_...`); the checkout session redirect is verified locally. The Stripe webhook endpoint (`STRIPE_WEBHOOK_SECRET`) is intentionally not configured because this is a local demo, so asynchronous webhook fulfillment is out of scope.
+
+## Security
+
+### Audit log
+
+Privileged and account events are recorded to the `audit_logs` table through `App\Services\AuditLogService` (login/logout, registration, onboarding, and campaign/agent/organization/package changes). Each entry stores the actor, event, optional subject, IP, and user agent. Super administrators can browse the full log in the admin panel under **Security → Audit logs**; other staff roles cannot view it.
+
+### Two-factor authentication (Google Authenticator)
+
+Staff can enable TOTP two-factor authentication from **Security → Two-factor authentication** in the admin panel. Setup shows a QR code (Google Authenticator, Authy, 1Password) plus one-time recovery codes. Once enabled, the admin panel and the admin JSON login require a valid code (or a recovery code) in addition to the password.
+
+- Every user manages two-factor only for their own account; no role can change another user's two-factor.
+- Two-factor secrets and recovery codes are encrypted at rest, and enable/disable actions are written to the audit log.
+
+### Admin user management
+
+Super administrators can create and manage admin accounts from **Administration → Admin users**. The list shows only admin-type accounts (super administrator, finance, support) — client accounts are never listed. The role selector only offers admin roles, and the menu and actions are visible to super administrators only.
 
 ## Queues
 

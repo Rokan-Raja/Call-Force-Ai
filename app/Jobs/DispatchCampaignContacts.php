@@ -2,8 +2,8 @@
 
 namespace App\Jobs;
 
-use App\Enums\CampaignStatus;
 use App\Enums\CampaignContactStatus;
+use App\Enums\CampaignStatus;
 use App\Models\Campaign;
 use App\Models\CampaignContact;
 use Illuminate\Bus\Queueable;

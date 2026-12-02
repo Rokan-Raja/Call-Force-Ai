@@ -14,6 +14,7 @@ use App\Models\CampaignContact;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -24,6 +25,7 @@ class CampaignService
 {
     public function __construct(
         private readonly CampaignContactParser $contactParser,
+        private readonly AuditLogService $audit,
     ) {}
 
     /**
@@ -33,7 +35,7 @@ class CampaignService
      *     conflicting_phones: list<string>
      * }
      */
-    public function previewContacts(User $user, \Illuminate\Http\UploadedFile $file): array
+    public function previewContacts(User $user, UploadedFile $file): array
     {
         Gate::authorize('create', Campaign::class);
         $organization = $this->activeOrganizationFor($user);
@@ -46,7 +48,7 @@ class CampaignService
         ];
     }
 
-    public function create(User $user, array $data, \Illuminate\Http\UploadedFile $file): Campaign
+    public function create(User $user, array $data, UploadedFile $file): Campaign
     {
         Gate::authorize('create', Campaign::class);
         $organization = $this->activeOrganizationFor($user);
@@ -132,6 +134,12 @@ class CampaignService
         });
 
         DispatchCampaignContacts::dispatch($campaign->getKey());
+
+        $this->audit->log('campaign.created', "Campaign '{$campaign->name}' created.", $campaign, properties: [
+            'campaign_id' => $campaign->getKey(),
+            'agent_id' => $campaign->agent_id,
+            'organization_id' => $campaign->organization_id,
+        ]);
 
         return $campaign->fresh('agent:id,name')
             ->loadCount('contacts')
@@ -247,6 +255,8 @@ class CampaignService
 
             $campaign->update(['status' => CampaignStatus::Paused]);
 
+            $this->audit->log('campaign.paused', "Campaign '{$campaign->name}' paused.", $campaign);
+
             return $campaign->fresh('agent:id,name');
         });
     }
@@ -273,6 +283,8 @@ class CampaignService
         });
 
         DispatchCampaignContacts::dispatch($campaign->getKey());
+
+        $this->audit->log('campaign.resumed', "Campaign '{$campaign->name}' resumed.", $campaign);
 
         return $campaign->fresh('agent:id,name');
     }
@@ -301,6 +313,8 @@ class CampaignService
                     'ended_at' => now(),
                     'updated_at' => now(),
                 ]);
+
+            $this->audit->log('campaign.stopped', "Campaign '{$campaign->name}' stopped.", $campaign);
 
             return $campaign->fresh('agent:id,name');
         });

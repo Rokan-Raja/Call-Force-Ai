@@ -9,11 +9,19 @@ use Illuminate\Support\Facades\Gate;
 
 class PackageService
 {
+    public function __construct(
+        private readonly AuditLogService $audit,
+    ) {}
+
     public function create(array $data): Package
     {
         Gate::authorize('create', Package::class);
 
-        return Package::query()->create($data);
+        $package = Package::query()->create($data);
+
+        $this->audit->log('package.created', "Package '{$package->name}' created.", $package);
+
+        return $package;
     }
 
     public function update(Package $package, array $data): Package
@@ -21,6 +29,8 @@ class PackageService
         Gate::authorize('update', $package);
 
         $package->update($data);
+
+        $this->audit->log('package.updated', "Package '{$package->name}' updated.", $package);
 
         return $package->refresh();
     }
@@ -49,6 +59,11 @@ class PackageService
                     'updated_at' => now(),
                 ]);
         });
+
+        $this->audit->log('package.status_changed', 'Package status changed.', properties: [
+            'package_ids' => $ids,
+            'status' => $status->value,
+        ]);
     }
 
     /**
@@ -65,6 +80,10 @@ class PackageService
                 }
             }
         });
+
+        $this->audit->log('package.deleted', 'Packages soft deleted.', properties: [
+            'package_ids' => collect($packages)->map(fn (Package $package): int => $package->getKey())->all(),
+        ]);
     }
 
     /**
@@ -81,5 +100,9 @@ class PackageService
                 }
             }
         });
+
+        $this->audit->log('package.restored', 'Packages restored.', properties: [
+            'package_ids' => collect($packages)->map(fn (Package $package): int => $package->getKey())->all(),
+        ]);
     }
 }

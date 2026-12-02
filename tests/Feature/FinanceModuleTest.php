@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\CallTransactions\Pages\ListCallTransactions;
+use App\Filament\Resources\OrganizationFinancials\Pages\ListOrganizationFinancials;
 use App\Models\Agent;
 use App\Models\CallTransaction;
 use App\Models\Organization;
@@ -85,7 +87,7 @@ class FinanceModuleTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $this->actingAs(User::factory()->finance()->create(), 'admin');
 
-        Livewire::test(\App\Filament\Resources\CallTransactions\Pages\ListCallTransactions::class)
+        Livewire::test(ListCallTransactions::class)
             ->filterTable('organization_id', $organization->id)
             ->filterTable('agent_id', $agent->id)
             ->filterTable('occurred_at', [
@@ -171,12 +173,12 @@ class FinanceModuleTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $this->actingAs(User::factory()->finance()->create(), 'admin');
 
-        Livewire::test(\App\Filament\Resources\OrganizationFinancials\Pages\ListOrganizationFinancials::class)
+        Livewire::test(ListOrganizationFinancials::class)
             ->filterTable('profitability', 'profit')
             ->assertCanSeeTableRecords([$profitOrganization])
             ->assertCanNotSeeTableRecords([$lossOrganization]);
 
-        Livewire::test(\App\Filament\Resources\OrganizationFinancials\Pages\ListOrganizationFinancials::class)
+        Livewire::test(ListOrganizationFinancials::class)
             ->filterTable('profitability', 'loss')
             ->assertCanSeeTableRecords([$lossOrganization])
             ->assertCanNotSeeTableRecords([$profitOrganization]);

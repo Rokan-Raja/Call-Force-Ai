@@ -12,7 +12,7 @@ class DashboardChart extends ChartWidget
 
     protected static ?string $description = 'Monthly totals for the last 12 months. Months without calls show zero values.';
 
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     public static function canView(): bool
     {

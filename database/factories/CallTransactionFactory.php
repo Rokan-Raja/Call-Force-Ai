@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Models\Agent;
 use App\Models\CallTransaction;
-use App\Models\Organization;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

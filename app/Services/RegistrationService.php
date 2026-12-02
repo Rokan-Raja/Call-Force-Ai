@@ -8,6 +8,10 @@ use Illuminate\Support\Facades\DB;
 
 class RegistrationService
 {
+    public function __construct(
+        private readonly AuditLogService $audit,
+    ) {}
+
     public function register(array $data): User
     {
         return DB::transaction(function () use ($data): User {
@@ -18,6 +22,8 @@ class RegistrationService
             ]);
 
             $user->forceFill(['role' => UserRole::Client])->save();
+
+            $this->audit->log('user.registered', 'Client account registered.', $user, user: $user);
 
             return $user;
         });

@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\DB;
 
 class OnboardingService
 {
+    public function __construct(
+        private readonly AuditLogService $audit,
+    ) {}
+
     public function complete(User $user, array $data): User
     {
         return DB::transaction(function () use ($user, $data): User {
@@ -50,6 +54,8 @@ class OnboardingService
             }
 
             $user->forceFill(['onboarding_completed_at' => now()])->save();
+
+            $this->audit->log('onboarding.completed', 'Client completed onboarding.', $organization, user: $user);
 
             return $user->refresh();
         });

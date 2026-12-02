@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Campaigns\CampaignPageController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\WalletController;
@@ -12,6 +13,13 @@ use Inertia\Inertia;
 Route::get('/', [PublicController::class, 'landing'])->name('home');
 Route::get('/pricing', [PublicController::class, 'pricing'])->name('pricing');
 Route::get('/about', [PublicController::class, 'about'])->name('about');
+
+Route::middleware('auth:admin')->group(function () {
+    Route::get('/two-factor/challenge', [TwoFactorChallengeController::class, 'show'])
+        ->name('two-factor.challenge');
+    Route::post('/two-factor/challenge', [TwoFactorChallengeController::class, 'verify'])
+        ->name('two-factor.challenge.verify');
+});
 
 Route::get('/login', function (Request $request) {
     $user = $request->user();

@@ -9,13 +9,21 @@ use Illuminate\Support\Facades\Gate;
 
 class AgentService
 {
+    public function __construct(
+        private readonly AuditLogService $audit,
+    ) {}
+
     public function create(array $data): Agent
     {
         Gate::authorize('create', Agent::class);
 
-        return DB::transaction(
-            fn (): Agent => Agent::query()->create($this->normalizeTransferSettings($data)),
-        );
+        return DB::transaction(function () use ($data): Agent {
+            $agent = Agent::query()->create($this->normalizeTransferSettings($data));
+
+            $this->audit->log('agent.created', "Agent '{$agent->name}' created.", $agent);
+
+            return $agent;
+        });
     }
 
     public function update(Agent $agent, array $data): Agent
@@ -24,6 +32,8 @@ class AgentService
 
         return DB::transaction(function () use ($agent, $data): Agent {
             $agent->update($this->normalizeTransferSettings($data));
+
+            $this->audit->log('agent.updated', "Agent '{$agent->name}' updated.", $agent);
 
             return $agent->refresh();
         });
@@ -53,6 +63,11 @@ class AgentService
                     'updated_at' => now(),
                 ]);
         });
+
+        $this->audit->log('agent.status_changed', 'Agent status changed.', properties: [
+            'agent_ids' => $ids,
+            'status' => $status->value,
+        ]);
     }
 
     /**
@@ -69,6 +84,10 @@ class AgentService
                 }
             }
         });
+
+        $this->audit->log('agent.deleted', 'Agents soft deleted.', properties: [
+            'agent_ids' => collect($agents)->map(fn (Agent $agent): int => $agent->getKey())->all(),
+        ]);
     }
 
     /**
@@ -85,6 +104,10 @@ class AgentService
                 }
             }
         });
+
+        $this->audit->log('agent.restored', 'Agents restored.', properties: [
+            'agent_ids' => collect($agents)->map(fn (Agent $agent): int => $agent->getKey())->all(),
+        ]);
     }
 
     private function normalizeTransferSettings(array $data): array

@@ -24,6 +24,7 @@ class DialCampaignContact implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 100;
+
     public readonly string $attemptToken;
 
     public function __construct(

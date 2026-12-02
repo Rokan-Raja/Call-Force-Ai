@@ -14,6 +14,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrganizationService
 {
+    public function __construct(
+        private readonly AuditLogService $audit,
+    ) {}
+
     public function create(array $data): Organization
     {
         Gate::authorize('create', Organization::class);
@@ -22,6 +26,8 @@ class OrganizationService
         return DB::transaction(function () use ($data): Organization {
             $organization = Organization::query()->create($data);
             $organization->wallet()->create(['balance' => '0.00']);
+
+            $this->audit->log('organization.created', "Organization '{$organization->name}' created.", $organization);
 
             return $organization->load('wallet');
         });
@@ -34,6 +40,8 @@ class OrganizationService
 
         return DB::transaction(function () use ($organization, $data): Organization {
             $organization->update($data);
+
+            $this->audit->log('organization.updated', "Organization '{$organization->name}' updated.", $organization);
 
             return $organization->refresh();
         });
@@ -91,6 +99,11 @@ class OrganizationService
                     'updated_at' => now(),
                 ]);
         });
+
+        $this->audit->log('organization.status_changed', 'Organization status changed.', properties: [
+            'organization_ids' => $ids,
+            'status' => $status->value,
+        ]);
     }
 
     /**
@@ -107,6 +120,10 @@ class OrganizationService
                 }
             }
         });
+
+        $this->audit->log('organization.deleted', 'Organizations soft deleted.', properties: [
+            'organization_ids' => collect($organizations)->map(fn (Organization $organization): int => $organization->getKey())->all(),
+        ]);
     }
 
     /**
@@ -123,6 +140,10 @@ class OrganizationService
                 }
             }
         });
+
+        $this->audit->log('organization.restored', 'Organizations restored.', properties: [
+            'organization_ids' => collect($organizations)->map(fn (Organization $organization): int => $organization->getKey())->all(),
+        ]);
     }
 
     public function exportCsv(Builder $query): StreamedResponse

@@ -16,6 +16,7 @@ class AdminApiLoginRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string', 'max:64'],
+            'two_factor_code' => ['nullable', 'string', 'max:32'],
         ];
     }
 }

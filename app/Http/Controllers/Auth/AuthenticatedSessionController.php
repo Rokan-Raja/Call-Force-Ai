@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\AuditLogService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,6 +13,10 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthenticatedSessionController extends Controller
 {
+    public function __construct(
+        private readonly AuditLogService $audit,
+    ) {}
+
     /**
      * Handle an incoming authentication request.
      */
@@ -23,6 +28,8 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
         $user = Auth::guard('web')->user();
+
+        $this->audit->log('auth.login', 'Client signed in.', $user);
 
         return ApiResponse::success([
             'id' => $user->id,
@@ -43,6 +50,8 @@ class AuthenticatedSessionController extends Controller
         if ($bearer !== null) {
             PersonalAccessToken::findToken($bearer)?->delete();
         }
+
+        $this->audit->log('auth.logout', 'Client signed out.', $request->authUser());
 
         Auth::guard('web')->logout();
 
