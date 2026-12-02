@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class LoginRequest extends FormRequest
 {
@@ -40,18 +41,36 @@ class LoginRequest extends FormRequest
      */
     public function authenticate(): void
     {
+        if ($this->attemptAuthentication()) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'email' => __('auth.failed'),
+        ]);
+    }
+
+    public function attemptAuthentication(): bool
+    {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember')) || ! Auth::user()?->isClient()) {
-            Auth::guard('web')->logout();
+        $guard = Auth::guard('web');
+
+        if (! $guard->attempt($this->only('email', 'password'), $this->boolean('remember')) || ! $guard->user()?->isClient()) {
+            $guard->logout();
             RateLimiter::hit($this->throttleKey());
 
-            throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
-            ]);
+            return false;
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        return true;
+    }
+
+    public function isApiRequest(): bool
+    {
+        return $this->is('api/*') || $this->expectsJson();
     }
 
     /**
@@ -69,12 +88,16 @@ class LoginRequest extends FormRequest
 
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
-        throw ValidationException::withMessages([
-            'email' => __('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
+        $message = __('auth.throttle', [
+            'seconds' => $seconds,
+            'minutes' => ceil($seconds / 60),
         ]);
+
+        if ($this->isApiRequest()) {
+            throw new HttpException(429, $message);
+        }
+
+        throw ValidationException::withMessages(['email' => $message]);
     }
 
     /**

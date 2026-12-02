@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
-use Illuminate\Http\RedirectResponse;
+use App\Support\ApiResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -27,11 +29,28 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request): RedirectResponse|JsonResponse
     {
-        $request->authenticate();
+        if ($request->isApiRequest()) {
+            if (! $request->attemptAuthentication()) {
+                return ApiResponse::error(null, 'Invalid credentials.', 401);
+            }
+        } else {
+            $request->authenticate();
+        }
 
         $request->session()->regenerate();
+
+        if ($request->isApiRequest()) {
+            $user = Auth::guard('web')->user();
+
+            return ApiResponse::success([
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role->value,
+            ], 'Login successful.');
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
@@ -39,12 +58,16 @@ class AuthenticatedSessionController extends Controller
     /**
      * Destroy an authenticated session.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): RedirectResponse|JsonResponse
     {
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($request->is('api/*') || $request->expectsJson()) {
+            return ApiResponse::success(null, 'Logout successful.');
+        }
 
         return redirect('/');
     }

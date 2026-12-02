@@ -2,6 +2,8 @@
 
 Call Force AI is a single Laravel application with a Filament admin panel and a React client portal powered by Inertia.
 
+See [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) for the repository's API contract, authorization, schema, testing, and module workflow standards.
+
 ## Requirements
 
 - PHP 8.4 (Laravel supports PHP 8.2+)
@@ -65,6 +67,8 @@ The demo password for all seeded accounts is `password`:
 
 Admin sessions use the `admin` guard and Filament only permits `super_admin`, `finance`, and `support` users. Client portal routes use the `web` guard and require the `client` role.
 
+Both client and admin JSON APIs use the standard response envelope and cookie-based sessions. Client sign-in is available as `POST /api/login` (also supported by JSON requests to `POST /login`); client sign-out is `POST /api/logout`. Admin sign-in is `POST /api/admin/login`; authenticated staff endpoints are `GET /api/admin/me`, `GET /api/admin/dashboard`, and `POST /api/admin/logout`. API authentication is rate-limited where credentials are checked and uses the web session/CSRF middleware. Browser/Inertia form submissions to `/login` keep their redirect-and-validation behavior.
+
 ## Queues
 
 The default queue connection is the database driver. Run a worker when processing queued jobs:
@@ -73,4 +77,4 @@ The default queue connection is the database driver. Run a worker when processin
 php artisan queue:work
 ```
 
-The dashboard and admin panel are starter layouts only; business modules have not been implemented.
+The staff dashboard and role-based admin authentication are implemented. Organization management, agents, packages, payments, finance, and campaigns remain to be built.

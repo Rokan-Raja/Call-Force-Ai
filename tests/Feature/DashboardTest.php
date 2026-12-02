@@ -47,6 +47,17 @@ class DashboardTest extends TestCase
         $this->get('/admin')->assertOk();
     }
 
+    public function test_admin_dashboard_displays_metrics_and_monthly_chart(): void
+    {
+        $this->actingAs(User::factory()->superAdmin()->create(), 'admin');
+
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('Platform dashboard')
+            ->assertSee('dashboard-stats')
+            ->assertSee('dashboard-chart');
+    }
+
     public function test_client_users_cannot_visit_the_admin_panel()
     {
         $this->actingAs(User::factory()->create(), 'admin');

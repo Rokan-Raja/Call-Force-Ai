@@ -14,12 +14,12 @@ Provide secure admin authentication for three staff roles:
 
 All authorization must be enforced independently of frontend visibility.
 
-## Existing Foundation
+## Initial Project State
 
 - The Filament admin panel exists at `/admin`.
 - Filament uses the `admin` session guard.
 - `users.role` currently has a default of `client`.
-- `canAccessPanel()` only accepts `admin`.
+- The existing `canAccessPanel()` check accepted only the legacy `admin` role.
 - Client portal access requires the `client` role.
 - No permission package or policy implementation exists yet.
 
@@ -47,7 +47,7 @@ Potential implementation approach:
 | Campaigns | Read/write | Read | Read/write |
 | Staff roles | Read/write | Denied | Denied |
 
-The final matrix must be confirmed before implementation.
+The matrix was implemented using Laravel Gates; resource-specific checks will be applied as resources are introduced.
 
 ## Backend Work
 
@@ -73,6 +73,7 @@ The final matrix must be confirmed before implementation.
 - [x] Define Laravel Gates for the initial permission matrix.
 - [x] Wrong-role and allowed-role middleware access is covered by tests.
 - [x] Add staff API endpoint permission tests.
+- [x] Standardize admin API login/logout success, validation, and authentication responses.
 
 ## Tests
 
@@ -85,6 +86,7 @@ The final matrix must be confirmed before implementation.
 - [x] Existing `admin` role migration behavior is implemented.
 - [x] Role mass assignment is prevented.
 - [x] Demo staff seeding is repeatable.
+- [x] Admin API login rejects clients and establishes a protected staff session.
 - [x] Tests pass locally with SQLite PDO enabled.
 
 ## Verification
@@ -110,6 +112,8 @@ Implementation must report files created, files modified, database changes, endp
 
 - `app/Enums/UserRole.php`
 - `app/Http/Middleware/EnsureStaffRole.php`
+- `app/Http/Controllers/Admin/AdminApiAuthController.php`
+- `app/Http/Requests/Auth/AdminApiLoginRequest.php`
 - `database/migrations/2026_12_02_000000_update_user_roles.php`
 - `tests/Feature/AdminRolePermissionTest.php`
 
@@ -133,8 +137,12 @@ Implementation must report files created, files modified, database changes, endp
 
 ### API Endpoints
 
+- `POST /api/admin/login` authenticates staff and returns the standard response envelope.
+- `POST /api/admin/logout` invalidates the staff session and returns the standard response envelope.
+- Client JSON login/logout use `POST /api/login` and `POST /api/logout`; JSON requests to `POST /login` also use the envelope.
 - `GET /api/admin/me` returns the authenticated staff profile and role.
-- The endpoint requires the `admin` guard and `staff` middleware.
+- Admin endpoints use the `admin` session guard. Client endpoints use the `web` guard and require the `client` role.
+- The browser/Inertia login flow continues to redirect and return session validation errors.
 
 ### React Pages
 
@@ -151,14 +159,15 @@ Implementation must report files created, files modified, database changes, endp
 
 ### Tests
 
-- Staff API/role tests: 9 passed, 23 assertions.
-- Complete Laravel suite: 40 passed, 93 assertions.
+- Staff API/role/login tests: 16 passed, 56 assertions.
+- Client login/logout tests: 10 passed, 30 assertions.
+- Complete Laravel suite: 59 passed, 169 assertions.
 - A fresh testing migration completed successfully.
 
 ### Known Limitations
 
 - No staff-specific Filament resources exist yet, so permissions currently exist as reusable Gates rather than resource-level permissions.
-- No business API endpoints exist yet.
+- Business-module API endpoints are still pending; admin login, profile, and dashboard endpoints are available.
 - Existing test credentials are demo credentials only.
 
 ### Suggested Next Development Task

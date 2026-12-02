@@ -120,6 +120,107 @@ class AdminRolePermissionTest extends TestCase
             ]);
     }
 
+    public function test_admin_api_login_returns_the_standard_success_envelope(): void
+    {
+        $staff = User::factory()->finance()->create([
+            'email' => 'api-finance@example.com',
+            'password' => 'correct-password',
+        ]);
+
+        $this->postJson('/api/admin/login', [
+            'email' => $staff->email,
+            'password' => 'correct-password',
+        ])
+            ->assertOk()
+            ->assertJson([
+                'message' => 'Login successful.',
+                'error' => false,
+                'data' => [
+                    'id' => $staff->id,
+                    'email' => $staff->email,
+                    'role' => UserRole::Finance->value,
+                ],
+            ]);
+
+        $this->assertAuthenticatedAs($staff, 'admin');
+
+        $this->getJson('/api/admin/me')
+            ->assertOk()
+            ->assertJsonPath('data.email', $staff->email);
+
+        $this->getJson('/api/admin/dashboard')
+            ->assertOk()
+            ->assertJsonPath('error', false);
+    }
+
+    public function test_admin_api_login_returns_standard_error_for_invalid_credentials(): void
+    {
+        $this->postJson('/api/admin/login', [
+            'email' => 'missing@example.com',
+            'password' => 'wrong-password',
+        ])
+            ->assertUnauthorized()
+            ->assertJson([
+                'message' => 'Invalid credentials.',
+                'data' => null,
+                'error' => true,
+            ]);
+
+        $this->assertGuest('admin');
+    }
+
+    public function test_client_cannot_log_in_through_admin_api(): void
+    {
+        $client = User::factory()->client()->create([
+            'email' => 'api-client@example.com',
+            'password' => 'correct-password',
+        ]);
+
+        $this->postJson('/api/admin/login', [
+            'email' => $client->email,
+            'password' => 'correct-password',
+        ])
+            ->assertUnauthorized()
+            ->assertJson([
+                'message' => 'Invalid credentials.',
+                'data' => null,
+                'error' => true,
+            ]);
+
+        $this->assertGuest('admin');
+    }
+
+    public function test_admin_api_login_validation_uses_the_standard_error_envelope(): void
+    {
+        $this->postJson('/api/admin/login', [
+            'email' => 'not-an-email',
+            'password' => 'secret',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonStructure([
+                'message',
+                'data' => ['email'],
+                'error',
+            ])
+            ->assertJsonPath('error', true);
+    }
+
+    public function test_admin_api_logout_returns_the_standard_success_envelope(): void
+    {
+        $staff = User::factory()->superAdmin()->create();
+
+        $this->actingAs($staff, 'admin')
+            ->postJson('/api/admin/logout')
+            ->assertOk()
+            ->assertJson([
+                'message' => 'Logout successful.',
+                'data' => null,
+                'error' => false,
+            ]);
+
+        $this->assertGuest('admin');
+    }
+
     public function test_client_cannot_access_staff_api_profile(): void
     {
         $client = User::factory()->create(['role' => UserRole::Client]);

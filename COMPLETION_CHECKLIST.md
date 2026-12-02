@@ -2,6 +2,8 @@
 
 This is the root implementation and completion log for the project.
 
+Development conventions are documented in [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md).
+
 ## Delivery Rules
 
 - Implement one module at a time.
@@ -14,7 +16,7 @@ This is the root implementation and completion log for the project.
 | Module | Plan | Status | Approved |
 | --- | --- | --- | --- |
 | 1. Admin Login and Roles | [module-01-admin-login-and-roles.md](docs/module-01-admin-login-and-roles.md) | Implemented and verified | Pending approval |
-| 2. Dashboard | [module-02-dashboard.md](docs/module-02-dashboard.md) | Not started | No |
+| 2. Dashboard | [module-02-dashboard.md](docs/module-02-dashboard.md) | Implemented and verified | Pending approval |
 | 3. Organizations | [module-03-organizations.md](docs/module-03-organizations.md) | Not started | No |
 | 4. Agents | [module-04-agents.md](docs/module-04-agents.md) | Not started | No |
 | 5. Packages | [module-05-packages.md](docs/module-05-packages.md) | Not started | No |
@@ -47,20 +49,20 @@ For each implemented module, replace the module row status and add the report be
 
 ### Module 2: Dashboard
 
-- [ ] Requirements reviewed
-- [ ] Database changes completed
-- [ ] Models and relationships completed
-- [ ] Factories/seeders completed
-- [ ] Form Requests completed
-- [ ] Services completed
-- [ ] Controllers/API endpoints completed
-- [ ] Policies/permissions completed
-- [ ] React/Filament UI completed
-- [ ] Loading/error/empty states completed
-- [ ] Feature tests completed
-- [ ] Migrations executed
-- [ ] Tests executed
-- [ ] Workflow verified
+- [x] Requirements reviewed
+- [x] Database changes completed
+- [x] Models and relationships completed
+- [x] Factories completed; demo seeding belongs to Module 9
+- [x] Form Requests not required for read-only dashboard
+- [x] Services completed
+- [x] Controllers/API endpoints completed
+- [x] Policies/permissions completed
+- [x] Filament UI completed; React pages not applicable
+- [x] Loading/error/empty states completed
+- [x] Feature tests completed
+- [x] Migrations executed
+- [x] Tests executed
+- [x] Workflow verified
 - [ ] Completion approved
 
 ### Module 3: Organizations
