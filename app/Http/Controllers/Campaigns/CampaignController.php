@@ -11,6 +11,11 @@ use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CampaignController extends Controller
@@ -84,6 +89,45 @@ class CampaignController extends Controller
     public function report(Campaign $campaign, CampaignService $campaigns): StreamedResponse
     {
         return $campaigns->exportReport($campaign);
+    }
+
+    public function template(): BinaryFileResponse
+    {
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Contacts');
+        $sheet->getColumnDimension('A')->setWidth(22);
+        $sheet->getColumnDimension('B')->setWidth(22);
+        $sheet->getColumnDimension('C')->setWidth(44);
+
+        $sheet->setCellValue('A1', 'phone');
+        $sheet->setCellValue('B1', 'name');
+        $sheet->setCellValue('C1', 'context');
+
+        $examples = [
+            ['+14155550123', 'John Doe', 'Interested in pricing'],
+            ['+14155550124', 'Jane Smith', 'Follow up next week'],
+        ];
+
+        $row = 2;
+        foreach ($examples as $example) {
+            // Write the phone explicitly as a string so the leading "+" is preserved.
+            $sheet->setCellValueExplicit("A{$row}", $example[0], DataType::TYPE_STRING);
+            $sheet->setCellValue("B{$row}", $example[1]);
+            $sheet->setCellValue("C{$row}", $example[2]);
+            $row++;
+        }
+
+        // Keep the phone column as text so Excel preserves the leading "+" (E.164).
+        $sheet->getStyle('A2:A1000')->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
+
+        $filename = 'campaign-contacts-template.xlsx';
+        $temp = tempnam(sys_get_temp_dir(), 'campaign-template-');
+        (new Xlsx($spreadsheet))->save($temp);
+
+        return response()->download($temp, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 
     /**

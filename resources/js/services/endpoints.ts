@@ -19,6 +19,7 @@ export const endpoints = {
     },
     campaigns: {
         index: '/campaigns',
+        template: '/campaigns/template',
         previewContacts: '/campaigns/contacts/preview',
         create: '/campaigns',
         show: (id: number) => `/campaigns/${id}`,

@@ -11,6 +11,23 @@ See [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) for the repository's AP
 - Node.js and npm
 - MySQL
 
+## Quick start
+
+Create a MySQL database named `call_force_ai` first, then run (8 commands):
+
+```sh
+composer install
+npm install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan db:seed
+npm run build
+php artisan serve
+```
+
+On macOS/Linux use `cp .env.example .env`. For hot-reload frontend dev, also run `npm run dev` in a second terminal. Set `DB_*` in `.env` before migrating.
+
 ## Installation
 
 1. Install PHP and frontend dependencies:
@@ -66,15 +83,17 @@ The demo password for all seeded accounts is `password`:
 | Super Admin | `superadmin@example.com` |
 | Finance | `finance@example.com` |
 | Support | `support@example.com` |
-| Client | `demo.client01@example.com` |
+| Client | `demo.client01@example.com` … `demo.client50@example.com` (50 clients) |
 
-The demo client is onboarded and assigned to Demo Organization 01, so it can access the wallet and campaign pages. The seeded pricing catalog includes Starter (25.00 price / 25.00 credits), Growth (100.00 / 110.00), and Scale (250.00 / 300.00); the currency follows `STRIPE_CURRENCY`.
+For all user password is "password".
+
+Each client is onboarded and assigned to its own demo organization (`Demo Organization 01` … `50`), so every client can access the wallet and campaign pages. The seeded pricing catalog includes Starter (25.00 price / 25.00 credits), Growth (100.00 / 110.00), and Scale (250.00 / 300.00); the currency follows `STRIPE_CURRENCY`.
 
 Seeding is repeatable and does not truncate tables. It creates 50 demo organizations and 200 agents, adds call transactions until the table has at least 20,000, and creates sample package purchases and completed/stopped campaigns. Re-seeding synchronizes and reactivates the three reserved demo package tiers. Their descriptions and amounts are displayed by the public pricing page and client wallet.
 
 Admin sessions use the `admin` guard and Filament only permits `super_admin`, `finance`, and `support` users. Client portal routes use the `web` guard and require the `client` role.
 
-Both client and admin JSON APIs use the standard response envelope and cookie-based sessions. The client sign-in page at `/login` submits to `POST /api/login`; client sign-out is `POST /api/logout`; self-serve registration is `POST /api/register` and forced onboarding is `POST /api/onboarding`. Admin sign-in is `POST /api/admin/login`; authenticated staff endpoints are `GET /api/admin/me`, `GET /api/admin/dashboard`, and `POST /api/admin/logout`. API authentication is rate-limited where credentials are checked and uses the web session/CSRF middleware. Password-reset, email-verification, and settings routes remain removed.
+Both client and admin JSON APIs use the standard response envelope. Admin JSON APIs use cookie-based sessions; the client portal uses Sanctum Bearer tokens (see Decisions). The client sign-in page at `/login` submits to `POST /api/login`; client sign-out is `POST /api/logout`; self-serve registration is `POST /api/register` and forced onboarding is `POST /api/onboarding`. Admin sign-in is `POST /api/admin/login`; authenticated staff endpoints are `GET /api/admin/me`, `GET /api/admin/dashboard`, and `POST /api/admin/logout`. API authentication is rate-limited where credentials are checked and uses the web session/CSRF middleware. Password-reset, email-verification, and settings routes remain removed.
 
 The standard API envelope remains `{ "message": "...", "data": ..., "error": false }` for success and the same shape with `error: true` for errors. The versioned staff dashboard example is `GET /api/v1/admin/dashboard`; existing unversioned API routes remain supported.
 
@@ -90,6 +109,8 @@ The standard API envelope remains `{ "message": "...", "data": ..., "error": fal
 - Store sensitive data securely: passwords are hashed, gateway keys are encrypted, and client profile phone numbers are encrypted at rest.
 - The client portal authenticates JSON APIs with Laravel Sanctum Bearer tokens (issued on login/register, stored client-side, sent as `Authorization: Bearer`, revoked on logout). Inertia page loads keep using the session; the portal fetches data from `/api/v1` (dashboard, wallet, agents, campaigns) while only the public site uses Inertia web data.
 - Implement only the approved module at a time; payment processing and other future business modules remain separate.
+- Skipped the optional bonus items (audit log, admin 2FA, queued monthly finance email) to focus on the required scope; password reset and email verification were removed by design.
+- Stripe runs in test/sandbox mode with `STRIPE_SECRET` (`sk_test_...`); the checkout session redirect is verified locally. The Stripe webhook endpoint (`STRIPE_WEBHOOK_SECRET`) is intentionally not configured because this is a local demo, so asynchronous webhook fulfillment is out of scope.
 
 ## Queues
 

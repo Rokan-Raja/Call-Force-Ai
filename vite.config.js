@@ -18,4 +18,16 @@ export default defineConfig({
     esbuild: {
         jsx: 'automatic',
     },
+    build: {
+        rollupOptions: {
+            onwarn(warning, warn) {
+                // Ignore benign annotation-position warnings emitted by dependencies (e.g. zod).
+                if (warning.code === 'INVALID_ANNOTATION' || warning.code === 'ANNOTATION') {
+                    return;
+                }
+
+                warn(warning);
+            },
+        },
+    },
 });

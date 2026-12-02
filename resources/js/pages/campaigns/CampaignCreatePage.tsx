@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, FileSpreadsheet, LoaderCircle, Upload } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, FileSpreadsheet, LoaderCircle, Upload } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 
 import { FeedbackMessage } from '@/components/feedback/FeedbackMessage';
@@ -50,6 +50,22 @@ export default function CampaignCreatePage() {
             active = false;
         };
     }, []);
+
+    async function downloadTemplate() {
+        try {
+            const response = await apiClient.get<Blob>(endpoints.campaigns.template, { responseType: 'blob' });
+            const url = URL.createObjectURL(response.data);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'campaign-contacts-template.xlsx';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        } catch (requestError: unknown) {
+            setError(requestError instanceof ApiRequestError ? requestError.message : 'Unable to download the template.');
+        }
+    }
 
     function selectFile(selected: File | null) {
         setFile(selected);
@@ -165,10 +181,19 @@ export default function CampaignCreatePage() {
                     </section>
 
                     <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8">
-                        <h2 className="text-lg font-semibold text-white">Contact list</h2>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <h2 className="text-lg font-semibold text-white">Contact list</h2>
+                            <Button type="button" variant="outline" size="sm" onClick={downloadTemplate}>
+                                <ArrowDownToLine />
+                                Download template
+                            </Button>
+                        </div>
                         <p className="mt-1 text-sm text-slate-400">
-                            Upload CSV or XLSX with a required <code className="text-slate-200">phone</code> column. E.164 numbers are required;
-                            format XLSX phone cells as text to preserve the leading plus sign.
+                            Upload CSV or XLSX with a required <code className="text-slate-200">phone</code> column. Enter{' '}
+                            <code className="text-slate-200">+countrycode</code> followed by the mobile number with no spaces (e.g.{' '}
+                            <code className="text-slate-200">+14155550123</code>). <code className="text-slate-200">name</code> and{' '}
+                            <code className="text-slate-200">context</code> are optional, and any extra columns are stored as custom data. Use the
+                            template above — its phone cells are already text-formatted to keep the leading plus sign.
                         </p>
                         <label className="mt-5 flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-slate-700 bg-slate-950/60 p-7 text-center hover:border-blue-500/60">
                             <FileSpreadsheet className="size-8 text-blue-400" />

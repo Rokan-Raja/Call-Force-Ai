@@ -49,6 +49,7 @@ Route::middleware(['web', 'token', 'auth:web', EnsureClientRole::class, EnsureOn
         Route::get('/agents', AgentApiController::class)->name('agents.index');
 
         Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+        Route::get('/campaigns/template', [CampaignController::class, 'template'])->name('campaigns.template');
         Route::post('/campaigns/contacts/preview', [CampaignController::class, 'preview'])
             ->name('campaigns.contacts.preview');
         Route::post('/campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
