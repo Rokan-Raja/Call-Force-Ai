@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -29,7 +30,7 @@ class DashboardTest extends TestCase
 
     public function test_admin_users_cannot_access_the_client_portal()
     {
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->actingAs(User::factory()->create(['role' => UserRole::SuperAdmin]));
 
         $this->get('/app')->assertForbidden();
     }
@@ -41,7 +42,7 @@ class DashboardTest extends TestCase
 
     public function test_admin_users_can_visit_the_admin_panel()
     {
-        $this->actingAs(User::factory()->create(['role' => 'admin']), 'admin');
+        $this->actingAs(User::factory()->create(['role' => UserRole::SuperAdmin]), 'admin');
 
         $this->get('/admin')->assertOk();
     }

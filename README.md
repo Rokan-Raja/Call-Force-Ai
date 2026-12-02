@@ -47,17 +47,23 @@ Call Force AI is a single Laravel application with a Filament admin panel and a 
 
 ## Admin access
 
-Newly registered users receive the `client` role. To grant an existing account admin access, use Tinker:
+Newly registered users receive the `client` role.
+
+Run the database seeder to create demo staff accounts:
 
 ```sh
-php artisan tinker
+php artisan db:seed
 ```
 
-```php
-App\Models\User::where('email', 'admin@example.com')->update(['role' => 'admin']);
-```
+The demo password for all seeded accounts is `password`:
 
-Admin sessions use the `admin` guard and Filament checks the user's role before granting panel access. Client portal routes use the `web` guard and require the `client` role.
+| Role | Email |
+| --- | --- |
+| Super Admin | `superadmin@example.com` |
+| Finance | `finance@example.com` |
+| Support | `support@example.com` |
+
+Admin sessions use the `admin` guard and Filament only permits `super_admin`, `finance`, and `support` users. Client portal routes use the `web` guard and require the `client` role.
 
 ## Queues
 

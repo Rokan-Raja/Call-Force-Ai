@@ -42,7 +42,7 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember')) || Auth::user()?->role !== 'client') {
+        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember')) || ! Auth::user()?->isClient()) {
             Auth::guard('web')->logout();
             RateLimiter::hit($this->throttleKey());
 
