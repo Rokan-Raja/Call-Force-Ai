@@ -7,10 +7,22 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function (Request $request) {
-    return $request->user()
-        ? redirect('/app')
-        : response('Client authentication is available through the API.', 401);
+    $user = $request->user();
+
+    return $user
+        ? redirect($user->isClient() ? '/app' : '/admin')
+        : redirect()->route('login');
 })->name('home');
+
+Route::get('/login', function (Request $request) {
+    $user = $request->user();
+
+    if ($user) {
+        return redirect($user->isClient() ? '/app' : '/admin');
+    }
+
+    return Inertia::render('features/auth/LoginPage');
+})->name('login');
 
 Route::middleware(['auth:web', EnsureClientRole::class])->group(function () {
     Route::get('/app', function () {

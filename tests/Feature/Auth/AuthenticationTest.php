@@ -4,15 +4,20 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_browser_auth_and_settings_routes_are_removed(): void
+    public function test_client_login_page_is_available_while_registration_and_settings_remain_removed(): void
     {
-        foreach (['/login', '/register', '/forgot-password', '/settings/profile'] as $path) {
+        $this->get('/login')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('features/auth/LoginPage'));
+
+        foreach (['/register', '/forgot-password', '/settings/profile'] as $path) {
             $this->get($path)->assertNotFound();
         }
     }

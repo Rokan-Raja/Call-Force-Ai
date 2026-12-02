@@ -29,8 +29,8 @@ Development conventions are documented in [DEVELOPMENT_STANDARDS.md](DEVELOPMENT
 | 3. Organizations | [module-03-organizations.md](docs/module-03-organizations.md) | Implemented and verified | Pending approval |
 | 4. Agents | [module-04-agents.md](docs/module-04-agents.md) | Implemented and verified | Pending approval |
 | 5. Packages | [module-05-packages.md](docs/module-05-packages.md) | Implemented and verified | Pending approval |
-| 6. Payments and Wallet | [module-06-payments-and-wallet.md](docs/module-06-payments-and-wallet.md) | Implemented and verified | Pending approval |
-| 7. Finance | [module-07-finance.md](docs/module-07-finance.md) | Not started | No |
+| 6. Payments and Wallet | [module-06-payments-and-wallet.md](docs/module-06-payments-and-wallet.md) | Implemented and verified | Approved |
+| 7. Finance | [module-07-finance.md](docs/module-07-finance.md) | Implemented and verified | Pending approval |
 | 8. Campaigns | [module-08-campaigns.md](docs/module-08-campaigns.md) | Not started | No |
 | 9. Demo Data and Performance | [module-09-demo-data-and-performance.md](docs/module-09-demo-data-and-performance.md) | Not started | No |
 
@@ -144,31 +144,32 @@ For each implemented module, replace the module row status and add the report be
 - [x] Checkout and payment services completed; staff assignment is validated server-side
 - [x] Checkout API and signed Stripe webhook endpoints completed
 - [x] Client wallet and purchase authorization completed
-- [x] Feature-organized React wallet page and staff organization-owner assignment completed
+- [x] Feature-organized React login and wallet pages, and staff organization-owner assignment completed
 - [x] Loading/error/empty and payment-state UI completed
 - [x] Focused payment and wallet tests passed: 8 tests, 53 assertions
 - [x] Configured database migrations applied and verified
 - [x] Full test suite passed after frontend cleanup: 71 tests, 342 assertions
 - [x] Pint, Prettier, TypeScript, client build, and SSR build checks passed
 - [x] Checkout-to-webhook-to-wallet workflow verified
-- [ ] Completion approved
+- [x] Completion approved
 
 ### Module 7: Finance
 
-- [ ] Requirements reviewed
-- [ ] Database changes completed
-- [ ] Models and relationships completed
-- [ ] Factories/seeders completed
-- [ ] Form Requests completed
-- [ ] Services completed
-- [ ] Controllers/API endpoints completed
-- [ ] Policies/permissions completed
-- [ ] React/Filament UI completed
-- [ ] Loading/error/empty states completed
-- [ ] Feature tests completed
-- [ ] Migrations executed
-- [ ] Tests executed
-- [ ] Workflow verified
+- [x] Requirements and Module 7 plan reviewed
+- [x] Existing call transaction table reused; generated profit and supporting index added
+- [x] Call transaction relationships preserve references to soft-deleted organizations and agents
+- [x] Existing factory reused; demo volume remains deferred to Module 9
+- [x] Form Requests not required; reports are read-only
+- [x] Finance reporting and streamed CSV export services completed
+- [x] No API endpoint required; protected Filament report routes provided
+- [x] Existing `view-finance` Gate enforces Finance/Super Admin-only access
+- [x] Filament call ledger and organization totals completed
+- [x] Table filtering, empty state, margin indicator, and CSV export completed
+- [x] Focused Finance tests passed: 6 tests, 36 assertions
+- [x] Additive migration applied to the configured database
+- [x] Full test suite passed after client-login update: 77 tests, 397 assertions
+- [x] Targeted Pint and whitespace checks passed
+- [x] Finance workflow and role access verified
 - [ ] Completion approved
 
 ### Module 8: Campaigns

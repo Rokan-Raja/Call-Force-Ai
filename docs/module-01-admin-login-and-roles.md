@@ -64,7 +64,7 @@ The matrix was implemented using Laravel Gates; resource-specific checks will be
 
 - [x] Verify existing Filament login is the admin entry point.
 - [x] Unauthorized Filament access is enforced at panel entry; resource-level actions will be enforced when resources are added.
-- [x] Retain client API authentication; browser auth screens were later removed by the approved frontend cleanup.
+- [x] Retain client API authentication; the client login page uses the same API while Filament remains the staff entry point.
 - [x] Add role labels to demo login documentation.
 
 ## API and Routes
@@ -142,12 +142,11 @@ Implementation must report files created, files modified, database changes, endp
 - Client API login/logout use `POST /api/login` and `POST /api/logout`.
 - `GET /api/admin/me` returns the authenticated staff profile and role.
 - Admin endpoints use the `admin` session guard. Client endpoints use the `web` guard and require the `client` role.
-- Browser client authentication screens and routes were later removed by the approved frontend cleanup; Filament staff login remains available.
+- The client sign-in page submits through the API; registration and settings routes remain unavailable. Filament staff login remains available.
 
 ### React Pages
 
-- No React page changes were required.
-- Filament login remains unchanged. Client login is API-only; no React auth page is included.
+- Filament login remains unchanged. The client login page uses the existing API authentication route.
 
 ### Business Logic Implemented
 

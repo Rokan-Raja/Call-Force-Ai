@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class DashboardTest extends TestCase
@@ -18,11 +19,13 @@ class DashboardTest extends TestCase
             ->assertRedirect('/app');
     }
 
-    public function test_guest_client_portal_requests_redirect_to_api_only_authentication_notice()
+    public function test_guest_client_portal_requests_redirect_to_client_login()
     {
-        $this->get('/app')->assertRedirect('/');
-        $this->get('/')->assertUnauthorized()
-            ->assertSee('Client authentication is available through the API.');
+        $this->get('/app')->assertRedirect('/login');
+        $this->get('/')->assertRedirect('/login');
+        $this->get('/login')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('features/auth/LoginPage'));
     }
 
     public function test_authenticated_users_can_visit_the_dashboard()

@@ -23,17 +23,18 @@ class CallTransaction extends Model
         return [
             'cost' => 'decimal:2',
             'revenue' => 'decimal:2',
+            'profit' => 'decimal:2',
             'occurred_at' => 'datetime',
         ];
     }
 
     public function organization(): BelongsTo
     {
-        return $this->belongsTo(Organization::class);
+        return $this->belongsTo(Organization::class)->withTrashed();
     }
 
     public function agent(): BelongsTo
     {
-        return $this->belongsTo(Agent::class);
+        return $this->belongsTo(Agent::class)->withTrashed();
     }
 }

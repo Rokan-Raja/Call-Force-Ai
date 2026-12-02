@@ -25,7 +25,7 @@ These rules complement [DEVELOPMENT_STANDARDS.md](../DEVELOPMENT_STANDARDS.md). 
   ```
 
 - Errors keep the same keys, set `error` to `true`, and use an appropriate HTTP status. Validation field errors go in `data`; do not expose traces, credentials, or internal exception details.
-- Use `App\Support\ApiResponse` for controller responses and the centralized API exception rendering in `bootstrap/app.php` for framework exceptions. Browser client auth/settings screens and routes are intentionally removed; client session auth remains available through `/api/login` and `/api/logout`, while Filament retains staff login.
+- Use `App\Support\ApiResponse` for controller responses and the centralized API exception rendering in `bootstrap/app.php` for framework exceptions. The client sign-in page at `/login` submits through `/api/login`; sign-out remains at `/api/logout`. Registration, password reset, verification, and settings screens/routes remain removed. Filament retains staff login.
 - New versioned endpoints use the `/api/v1` prefix. Existing unversioned endpoints and their response behavior remain compatible; versioning does not introduce a second envelope.
 - Existing session-authenticated APIs use the web session and CSRF middleware. Protect staff endpoints with the admin guard and staff authorization; never treat frontend visibility as authorization.
 - Paginate collection endpoints and validate all client-provided filters and writes on the server.

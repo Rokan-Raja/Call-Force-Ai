@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented and verified; pending user approval.
+Implemented and verified; approved to proceed to Module 7.
 
 ## Goal
 
@@ -35,10 +35,11 @@ Implement Stripe Checkout and idempotent wallet crediting. Each client can own o
 - [x] Lock purchase and wallet rows while crediting; deduplicate provider event IDs and completed purchases.
 - [x] Check session ID, purchase metadata, currency, mode, amount, and paid status before crediting.
 - [x] Restrict purchase/wallet access to the owning client and finance staff.
-- [x] Retain cookie-based client API login/logout while removing browser auth and settings routes.
+- [x] Retain cookie-based client API login/logout; the client login page uses the API, while registration and settings routes remain removed.
 
 ## Frontend
 
+- [x] Add a client sign-in page that submits to the standard API login endpoint.
 - [x] Add a client wallet page with available packages, purchase history, balance, and wallet transactions.
 - [x] Add Stripe Checkout redirect and success/cancel/pending messaging.
 - [x] Add loading, API error, unavailable-workspace, and empty states.
@@ -68,7 +69,7 @@ Set `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, and `STRIPE_CURRENCY` using protec
 
 ## Frontend Architecture
 
-The client dashboard and wallet live in `resources/js/features`; API transport, endpoint names, and response types live in `resources/js/services`. Shared form, feedback, and common UI helpers are kept separate from feature pages. Filament remains responsible for all staff/admin interfaces, so React `dataholder`, `ctrlpanel`, and data-table layers are intentionally not added.
+The client login, dashboard, and wallet live in `resources/js/features`; API transport, endpoint names, and response types live in `resources/js/services`. Shared form, feedback, and common UI helpers are kept separate from feature pages. Filament remains responsible for all staff/admin interfaces, so React `dataholder`, `ctrlpanel`, and data-table layers are intentionally not added.
 
-Client login/logout remain API-only (`POST /api/login`, `POST /api/logout`). No browser registration or login screen is exposed; client accounts must be provisioned outside that browser flow.
+The client login page at `/login` authenticates through `POST /api/login`, and sign-out uses `POST /api/logout`. Browser registration and settings remain unavailable; client accounts must be provisioned outside that flow.
 

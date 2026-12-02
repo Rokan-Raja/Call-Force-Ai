@@ -25,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
         $middleware->redirectGuestsTo(
-            fn (Request $request): string => $request->is('admin*') ? '/admin/login' : '/',
+            fn (Request $request): string => $request->is('admin*') ? '/admin/login' : route('login'),
         );
         $middleware->alias([
             'staff' => EnsureStaffRole::class,

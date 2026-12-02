@@ -45,7 +45,7 @@ See [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) for the repository's AP
    npm run dev
    ```
 
-   The client portal is available at `/app` after a client session is established through `POST /api/login`. The Filament admin panel is at `/admin`.
+   Clients can sign in at `/login`; the page authenticates through `POST /api/login`. The client portal is at `/app`, and the Filament admin panel is at `/admin`.
 
 ## Admin access
 
@@ -67,7 +67,7 @@ The demo password for all seeded accounts is `password`:
 
 Admin sessions use the `admin` guard and Filament only permits `super_admin`, `finance`, and `support` users. Client portal routes use the `web` guard and require the `client` role.
 
-Both client and admin JSON APIs use the standard response envelope and cookie-based sessions. Client sign-in is `POST /api/login`; client sign-out is `POST /api/logout`. Admin sign-in is `POST /api/admin/login`; authenticated staff endpoints are `GET /api/admin/me`, `GET /api/admin/dashboard`, and `POST /api/admin/logout`. API authentication is rate-limited where credentials are checked and uses the web session/CSRF middleware. Browser auth, registration, password-reset, verification, and settings routes have been removed.
+Both client and admin JSON APIs use the standard response envelope and cookie-based sessions. The client sign-in page at `/login` submits to `POST /api/login`; client sign-out is `POST /api/logout`. Admin sign-in is `POST /api/admin/login`; authenticated staff endpoints are `GET /api/admin/me`, `GET /api/admin/dashboard`, and `POST /api/admin/logout`. API authentication is rate-limited where credentials are checked and uses the web session/CSRF middleware. Client registration, password-reset, verification, and settings routes remain removed.
 
 The standard API envelope remains `{ "message": "...", "data": ..., "error": false }` for success and the same shape with `error: true` for errors. The versioned staff dashboard example is `GET /api/v1/admin/dashboard`; existing unversioned API routes remain supported.
 
@@ -88,4 +88,4 @@ The default queue connection is the database driver. Run a worker when processin
 php artisan queue:work
 ```
 
-Staff authentication, dashboard, organization management, agent management, package management, and payments/wallet are implemented. Finance and campaigns remain to be built.
+Staff authentication, dashboard, organization management, agent management, package management, payments/wallet, and finance reporting are implemented. Campaigns remain to be built.
