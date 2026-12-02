@@ -1,14 +1,15 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, BarChart3, Bot, Megaphone, PhoneCall, ShieldCheck, Wallet } from 'lucide-react';
 
-import { Section } from '@/components/marketing/Section';
 import { PricingCard, type PricingPackage } from '@/components/marketing/PricingCard';
+import { Section } from '@/components/marketing/Section';
 import { Button } from '@/components/ui/button';
 import { clientRoutes } from '@/constants/client-routes';
 import PublicLayout from '@/layouts/PublicLayout';
 
 interface LandingPageProps {
     packages: PricingPackage[];
+    currency: string;
     stats: { organizations: number; agents: number; calls: number };
 }
 
@@ -26,12 +27,21 @@ const steps = [
 ];
 
 const faqs = [
-    { q: 'What is Call Force AI?', a: 'A super-admin platform for running AI calling operations: organizations, agents, campaigns, wallets and finance in one place.' },
-    { q: 'Do I need a credit card to start?', a: 'No. You can create an account and finish onboarding first, then buy a credit package when you are ready.' },
-    { q: 'Is this real calling?', a: 'This is a demo platform. Campaigns use a fake dialer that randomly answers, declines, fails or goes unanswered.' },
+    {
+        q: 'What is Call Force AI?',
+        a: 'A super-admin platform for running AI calling operations: organizations, agents, campaigns, wallets and finance in one place.',
+    },
+    {
+        q: 'Do I need a credit card to start?',
+        a: 'No. You can create an account and finish onboarding first, then buy a credit package when you are ready.',
+    },
+    {
+        q: 'Is this real calling?',
+        a: 'This is a demo platform. Campaigns use a fake dialer that randomly answers, declines, fails or goes unanswered.',
+    },
 ];
 
-export default function LandingPage({ packages, stats }: LandingPageProps) {
+export default function LandingPage({ packages, currency, stats }: LandingPageProps) {
     return (
         <PublicLayout active="home">
             <Head title="Call Force AI" />
@@ -43,11 +53,10 @@ export default function LandingPage({ packages, stats }: LandingPageProps) {
                             <ShieldCheck className="size-3.5 text-blue-400" />
                             Demo platform · fake data
                         </span>
-                        <h1 className="mt-6 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-                            The control room for AI calling
-                        </h1>
+                        <h1 className="mt-6 text-4xl font-semibold tracking-tight text-white sm:text-5xl">The control room for AI calling</h1>
                         <p className="mt-5 max-w-xl text-lg leading-8 text-slate-400">
-                            Call Force AI lets your team manage organizations, AI voice agents, outbound campaigns, wallets and per-call finance from a single super-admin panel.
+                            Call Force AI lets your team manage organizations, AI voice agents, outbound campaigns, wallets and per-call finance from
+                            a single super-admin panel.
                         </p>
                         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                             <Button asChild size="lg">
@@ -151,7 +160,7 @@ export default function LandingPage({ packages, stats }: LandingPageProps) {
                             <PricingCard
                                 key={creditPackage.id}
                                 creditPackage={creditPackage}
-                                currency="USD"
+                                currency={currency}
                                 featured={index === 1}
                                 ctaLabel="Start with this"
                             />

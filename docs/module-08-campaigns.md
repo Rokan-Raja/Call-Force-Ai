@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented and verified; pending user approval.
+Implemented and verified; approved when the user requested the next module.
 
 ## Goal
 
@@ -78,5 +78,5 @@ Implement outbound campaign uploads, queued dialing, live status, controls, and 
 - The existing database queue and shared cache store must be running/configured for queued campaign progress and concurrency coordination.
 - The fake dialer makes no real calls. A real telephony provider is outside this module's scope.
 - Campaign and contact factories/seeders are deferred; demo data belongs to Module 9.
-- Suggested next module: Module 9, Demo Data and Performance, after approval.
+- Suggested next module: Module 9, Demo Data and Performance (now in progress).
 

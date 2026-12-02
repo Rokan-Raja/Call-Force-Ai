@@ -14,6 +14,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(DemoDataSeeder::class);
+
         foreach ([
             'Super Admin' => ['email' => 'superadmin@example.com', 'role' => UserRole::SuperAdmin],
             'Finance' => ['email' => 'finance@example.com', 'role' => UserRole::Finance],
@@ -21,10 +23,10 @@ class DatabaseSeeder extends Seeder
         ] as $name => $account) {
             $user = User::firstOrNew(['email' => $account['email']]);
             $user->forceFill([
-                    'name' => $name,
-                    'password' => 'password',
-                    'role' => $account['role'],
-                ])
+                'name' => $name,
+                'password' => 'password',
+                'role' => $account['role'],
+            ])
                 ->save();
         }
     }

@@ -31,8 +31,9 @@ Development conventions are documented in [DEVELOPMENT_STANDARDS.md](DEVELOPMENT
 | 5. Packages | [module-05-packages.md](docs/module-05-packages.md) | Implemented and verified | Pending approval |
 | 6. Payments and Wallet | [module-06-payments-and-wallet.md](docs/module-06-payments-and-wallet.md) | Implemented and verified | Approved |
 | 7. Finance | [module-07-finance.md](docs/module-07-finance.md) | Implemented and verified | Approved |
-| 8. Campaigns | [module-08-campaigns.md](docs/module-08-campaigns.md) | Implemented and verified | Pending approval |
-| 9. Demo Data and Performance | [module-09-demo-data-and-performance.md](docs/module-09-demo-data-and-performance.md) | Not started | No |
+| 8. Campaigns | [module-08-campaigns.md](docs/module-08-campaigns.md) | Implemented and verified | Approved |
+| 9. Demo Data and Performance | [module-09-demo-data-and-performance.md](docs/module-09-demo-data-and-performance.md) | Implemented and verified; query-plan review outstanding | Pending approval |
+| 10. Public Site, Signup & Onboarding | inline (this log) | Implemented and verified | Pending approval |
 
 ## Per-Module Completion Report
 
@@ -189,24 +190,44 @@ For each implemented module, replace the module row status and add the report be
 - [x] Full Laravel suite passed: 90 tests, 452 assertions
 - [x] TypeScript, client/SSR builds, ESLint, targeted Pint, and Prettier checks passed
 - [x] Campaign creation, queue status transitions, recovery, controls, ownership, and report workflow verified
-- [ ] Completion approved
+- [x] Completion approved
 
 ### Module 9: Demo Data and Performance
 
-- [ ] Requirements reviewed
-- [ ] Database changes completed
-- [ ] Models and relationships completed
-- [ ] Factories/seeders completed
-- [ ] Form Requests completed
-- [ ] Services completed
-- [ ] Controllers/API endpoints completed
-- [ ] Policies/permissions completed
-- [ ] React/Filament UI completed
-- [ ] Loading/error/empty states completed
-- [ ] Feature tests completed
-- [ ] Migrations executed
-- [ ] Tests executed
-- [ ] Workflow verified
+- [x] Requirements and Module 9 plan reviewed
+- [x] Database changes completed with additive package-catalog and campaign-agent indexes; package schema reused
+- [x] Existing models and relationships reused; no model/schema duplication introduced
+- [x] Repeatable demo seeder completed for clients, organizations, agents, packages, purchases, wallets, call history, campaigns, and contacts
+- [x] Form Requests and new business services not required; demo workflows use existing models and seeders
+- [x] Existing public controller updated to provide configured currency; no new API endpoints required
+- [x] Demo seeding blocked outside local/testing environments
+- [x] Public landing/pricing pages and client wallet show package details in configured currency
+- [x] Existing loading/error/empty states retained; no new interaction states required
+- [x] Feature tests verify seeded quantities, repeatability, wallet credits, package details, query budgets, and environment guard
+- [x] Clean in-memory SQLite migrations executed, including new indexes
+- [x] Pending migrations 10–13 applied to configured MySQL 8.0.46; actual indexes and demo-data counts verified
+- [x] Full Laravel suite passed: 103 tests, 628 assertions
+- [x] TypeScript, client/SSR builds, targeted Pint/Prettier, and whitespace checks passed
+- [x] Demo seed-to-pricing/wallet workflow verified; pricing/landing/wallet query budgets passed
+- [ ] Query-plan review on production-sized MySQL data
+- [ ] Completion approved
+
+### Module 10: Public Site, Signup & Onboarding
+
+- [x] Requirements reviewed; guest marketing site + self-serve signup + forced onboarding
+- [x] Database changes completed in an additive migration (`client_profiles`, `users.onboarding_completed_at`)
+- [x] Models and relationships completed (`ClientProfile`, `User::clientProfile`, `onboardingCompleted()`)
+- [x] Factories/seeders not required; `UserFactory` defaults clients to onboarded
+- [x] Form Requests completed (`RegisterRequest`, `OnboardingRequest`)
+- [x] Services completed (`RegistrationService`, `OnboardingService`)
+- [x] Controllers/API endpoints completed (`POST /api/register`, `POST /api/onboarding`, public Inertia pages)
+- [x] Policies/permissions completed via `EnsureClientRole` + `EnsureOnboarded` middleware
+- [x] React public/marketing, auth, and onboarding pages completed with loading/error/empty/success states
+- [x] Feature tests completed: 11 onboarding tests (register, duplicate email, weak password, onboarding, E.164, staff forbidden, gate redirects, v1 block)
+- [x] Migrations executed on the configured database
+- [x] Full Laravel suite passed: 101 tests, 543 assertions
+- [x] TypeScript, client build, and targeted Pint checks passed
+- [x] Signup → onboarding → portal workflow verified
 - [ ] Completion approved
 
 ## Final Required Submission Checklist

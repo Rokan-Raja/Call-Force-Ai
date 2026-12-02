@@ -28,6 +28,7 @@ class PublicController extends Controller
 
         return Inertia::render('pages/public/LandingPage', [
             'packages' => $this->activePackages(3),
+            'currency' => strtoupper((string) config('services.stripe.currency', 'usd')),
             'stats' => $this->stats(),
         ]);
     }
@@ -46,6 +47,7 @@ class PublicController extends Controller
 
         return Inertia::render('pages/public/PricingPage', [
             'packages' => $this->activePackages(null),
+            'currency' => strtoupper((string) config('services.stripe.currency', 'usd')),
         ]);
     }
 

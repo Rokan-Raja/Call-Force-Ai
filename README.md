@@ -45,17 +45,19 @@ See [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md) for the repository's AP
    npm run dev
    ```
 
-   Clients can sign in at `/login`; the page authenticates through `POST /api/login`. The client portal is at `/app`, and the Filament admin panel is at `/admin`.
+    The public marketing site is at `/` (with `/pricing` and `/about`). Visitors sign up at `/signup` (`POST /api/register`), which collects only name, email and password, then are forced through `/onboarding` (`POST /api/onboarding`) to add organization and profile details before reaching the client portal at `/app`. Clients sign in at `/login` (`POST /api/login`). The Filament admin panel is at `/admin`.
 
 ## Admin access
 
-Client accounts must be provisioned outside the browser flow and assigned to an organization by staff.
+Client accounts are self-serve: anyone can register at `/signup` and finish onboarding. Staff can still assign or re-assign an existing client to an organization from Filament.
 
-Run the database seeder to create demo staff accounts:
+Run the database seeder to create demo staff and client accounts, package tiers, organization workspaces, campaigns, and call history:
 
 ```sh
 php artisan db:seed
 ```
+
+Run demo seeding only in local or testing environments; the seeder refuses other environments.
 
 The demo password for all seeded accounts is `password`:
 
@@ -64,17 +66,23 @@ The demo password for all seeded accounts is `password`:
 | Super Admin | `superadmin@example.com` |
 | Finance | `finance@example.com` |
 | Support | `support@example.com` |
+| Client | `demo.client01@example.com` |
+
+The demo client is onboarded and assigned to Demo Organization 01, so it can access the wallet and campaign pages. The seeded pricing catalog includes Starter (25.00 price / 25.00 credits), Growth (100.00 / 110.00), and Scale (250.00 / 300.00); the currency follows `STRIPE_CURRENCY`.
+
+Seeding is repeatable and does not truncate tables. It creates 50 demo organizations and 200 agents, adds call transactions until the table has at least 20,000, and creates sample package purchases and completed/stopped campaigns. Re-seeding synchronizes and reactivates the three reserved demo package tiers. Their descriptions and amounts are displayed by the public pricing page and client wallet.
 
 Admin sessions use the `admin` guard and Filament only permits `super_admin`, `finance`, and `support` users. Client portal routes use the `web` guard and require the `client` role.
 
-Both client and admin JSON APIs use the standard response envelope and cookie-based sessions. The client sign-in page at `/login` submits to `POST /api/login`; client sign-out is `POST /api/logout`. Admin sign-in is `POST /api/admin/login`; authenticated staff endpoints are `GET /api/admin/me`, `GET /api/admin/dashboard`, and `POST /api/admin/logout`. API authentication is rate-limited where credentials are checked and uses the web session/CSRF middleware. Client registration, password-reset, verification, and settings routes remain removed.
+Both client and admin JSON APIs use the standard response envelope and cookie-based sessions. The client sign-in page at `/login` submits to `POST /api/login`; client sign-out is `POST /api/logout`; self-serve registration is `POST /api/register` and forced onboarding is `POST /api/onboarding`. Admin sign-in is `POST /api/admin/login`; authenticated staff endpoints are `GET /api/admin/me`, `GET /api/admin/dashboard`, and `POST /api/admin/logout`. API authentication is rate-limited where credentials are checked and uses the web session/CSRF middleware. Password-reset, email-verification, and settings routes remain removed.
 
 The standard API envelope remains `{ "message": "...", "data": ..., "error": false }` for success and the same shape with `error: true` for errors. The versioned staff dashboard example is `GET /api/v1/admin/dashboard`; existing unversioned API routes remain supported.
 
 ## Decisions
 
-- Filament serves staff/admin workflows; the client portal uses Inertia with React and TypeScript.
+- Filament serves staff/admin workflows; the client portal and public site use Inertia with React and TypeScript.
 - Client React pages are feature-organized under `resources/js/pages`; shared API client/response code is under `resources/js/services`.
+- Self-serve signup is intentionally minimal (name, email, password); organization and profile details are collected in a forced onboarding step before the portal is reachable.
 - Do not add React Query or React table state for staff workflows while Inertia and Filament already serve their respective use cases.
 - Keep the existing `{message, data, error}` API contract for all endpoints, including `/api/v1`.
 - Use Inertia for page navigation and server-provided page data. Use the typed Axios client for JSON APIs; do not add a query-cache dependency without an API-driven use case.
@@ -88,4 +96,4 @@ The default queue connection is the database driver. Run a worker when processin
 php artisan queue:work
 ```
 
-Staff authentication, dashboard, organization management, agent management, package management, payments/wallet, and finance reporting are implemented. Campaigns remain to be built.
+Staff authentication, dashboard, organization management, agent management, package management, payments/wallet, finance reporting, campaigns, the public marketing site, self-serve signup, and forced onboarding are implemented.

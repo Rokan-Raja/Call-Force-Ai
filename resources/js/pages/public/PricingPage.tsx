@@ -9,9 +9,10 @@ import PublicLayout from '@/layouts/PublicLayout';
 
 interface PricingPageProps {
     packages: PricingPackage[];
+    currency: string;
 }
 
-export default function PricingPage({ packages }: PricingPageProps) {
+export default function PricingPage({ packages, currency }: PricingPageProps) {
     return (
         <PublicLayout active="pricing">
             <Head title="Pricing" />
@@ -32,7 +33,7 @@ export default function PricingPage({ packages }: PricingPageProps) {
                             <PricingCard
                                 key={creditPackage.id}
                                 creditPackage={creditPackage}
-                                currency="USD"
+                                currency={currency}
                                 featured={index === Math.min(1, packages.length - 1)}
                                 ctaLabel="Get started"
                             />
@@ -44,7 +45,9 @@ export default function PricingPage({ packages }: PricingPageProps) {
             <section className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8">
                 <div className="rounded-3xl border border-slate-800 bg-slate-900/60 px-6 py-12 text-center sm:px-12">
                     <h2 className="text-2xl font-semibold text-white">Not sure which package fits?</h2>
-                    <p className="mx-auto mt-3 max-w-xl text-slate-400">Create an account first, finish onboarding, then pick the credits you need.</p>
+                    <p className="mx-auto mt-3 max-w-xl text-slate-400">
+                        Create an account first, finish onboarding, then pick the credits you need.
+                    </p>
                     <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
                         <Button asChild size="lg">
                             <Link href={clientRoutes.signup}>
