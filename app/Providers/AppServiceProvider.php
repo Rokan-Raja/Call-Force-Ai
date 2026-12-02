@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Listeners\LogFailedLogin;
 use App\Models\User;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,6 +25,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Event::listen(Failed::class, LogFailedLogin::class);
+
         Request::macro('authUser', function (): ?User {
             /** @var Request $this */
             return $this->user('sanctum') ?? $this->user('web');

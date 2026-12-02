@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminApiAuthController;
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\StaffProfileController;
 use App\Http\Controllers\AgentApiController;
@@ -73,4 +74,5 @@ Route::middleware(['web', 'auth:admin', 'staff'])
     ->name('api.v1.admin.')
     ->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs');
     });

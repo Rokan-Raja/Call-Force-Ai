@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AgentCallType;
 use App\Enums\AgentDirection;
 use App\Enums\AgentStatus;
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +14,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Agent extends Model
 {
-    use HasFactory, SoftDeletes;
+    use Auditable, HasFactory, SoftDeletes;
+
+    public static function auditEnabled(): bool
+    {
+        return false;
+    }
 
     protected $fillable = [
         'organization_id',

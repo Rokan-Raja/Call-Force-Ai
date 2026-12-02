@@ -23,6 +23,7 @@ class StripePaymentService
 {
     public function __construct(
         private readonly StripeCheckoutGateway $gateway,
+        private readonly AuditLogService $audit,
     ) {}
 
     /**
@@ -90,6 +91,21 @@ class StripePaymentService
             ]);
         });
 
+        $this->audit->logAfterCommit(
+            'payment.initiated',
+            'Stripe checkout session created.',
+            $purchase,
+            properties: [
+                'gateway' => 'stripe',
+                'gateway_reference' => $session['id'],
+                'amount' => $purchase->amount,
+                'currency' => $purchase->currency,
+                'credits' => $purchase->credits,
+                'status' => PackagePurchaseStatus::Pending->value,
+            ],
+            category: 'transaction',
+        );
+
         return $session;
     }
 
@@ -151,11 +167,30 @@ class StripePaymentService
                 return;
             }
 
+            $newStatus = $event->type === 'checkout.session.expired'
+                ? PackagePurchaseStatus::Expired
+                : PackagePurchaseStatus::Failed;
+
             $purchase->update([
-                'status' => $event->type === 'checkout.session.expired'
-                    ? PackagePurchaseStatus::Expired
-                    : PackagePurchaseStatus::Failed,
+                'status' => $newStatus,
             ]);
+
+            $this->audit->logAfterCommit(
+                $newStatus === PackagePurchaseStatus::Expired ? 'payment.expired' : 'payment.failed',
+                'Payment did not complete.',
+                $purchase,
+                properties: [
+                    'gateway' => 'stripe',
+                    'gateway_reference' => $purchase->gateway_reference,
+                    'amount' => $purchase->amount,
+                    'currency' => $purchase->currency,
+                    'credits' => $purchase->credits,
+                    'status' => $newStatus->value,
+                ],
+                category: 'transaction',
+                oldValues: ['status' => PackagePurchaseStatus::Pending->value],
+                newValues: ['status' => $newStatus->value],
+            );
         });
     }
 
@@ -225,6 +260,23 @@ class StripePaymentService
             'status' => PackagePurchaseStatus::Completed,
             'purchased_at' => now(),
         ]);
+
+        $this->audit->logAfterCommit(
+            'payment.succeeded',
+            'Payment completed and wallet credited.',
+            $purchase,
+            properties: [
+                'gateway' => 'stripe',
+                'gateway_reference' => $purchase->gateway_reference,
+                'amount' => $purchase->amount,
+                'currency' => $purchase->currency,
+                'credits' => $purchase->credits,
+                'status' => PackagePurchaseStatus::Completed->value,
+            ],
+            category: 'transaction',
+            oldValues: ['status' => PackagePurchaseStatus::Pending->value],
+            newValues: ['status' => PackagePurchaseStatus::Completed->value],
+        );
     }
 
     private static function fromMinorUnits(int $amount): string

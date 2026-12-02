@@ -6,6 +6,7 @@ use App\Enums\CampaignContactStatus;
 use App\Enums\CampaignStatus;
 use App\Models\Campaign;
 use App\Models\CampaignContact;
+use App\Services\AuditLogService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -23,7 +24,7 @@ class DispatchCampaignContacts implements ShouldQueue
         public readonly int $campaignId,
     ) {}
 
-    public function handle(): void
+    public function handle(AuditLogService $audit): void
     {
         $shouldDispatch = DB::transaction(function (): bool {
             $campaign = Campaign::query()->lockForUpdate()->find($this->campaignId);
@@ -57,5 +58,13 @@ class DispatchCampaignContacts implements ShouldQueue
                     DialCampaignContact::dispatch($contact->getKey());
                 }
             });
+
+        $audit->log(
+            'job.campaign_dispatched',
+            'Queued pending campaign contacts for dialing.',
+            properties: ['campaign_id' => $this->campaignId],
+            category: 'system',
+            actorType: 'job',
+        );
     }
 }

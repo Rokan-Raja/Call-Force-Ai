@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Organizations;
 use App\Enums\OrganizationStatus;
 use App\Enums\UserRole;
 use App\Filament\Resources\Organizations\RelationManagers\AgentsRelationManager;
+use App\Models\Agent;
 use App\Models\Organization;
 use App\Models\User;
 use App\Services\OrganizationService;
@@ -51,7 +52,7 @@ class OrganizationResource extends Resource
                                         $query->whereDoesntHave('ownedOrganization');
 
                                         if ($record?->owner_user_id) {
-                                            $query->orWhereKey($record->owner_user_id);
+                                            $query->orWhere('id', $record->owner_user_id);
                                         }
                                     })
                                     ->orderBy('name')
@@ -68,6 +69,27 @@ class OrganizationResource extends Resource
                             ->default(OrganizationStatus::Active->value),
                     ])
                     ->columns(2),
+                Forms\Components\Section::make('Agents')
+                    ->description('Select one or more agents to assign to this organization.')
+                    ->schema([
+                        Forms\Components\Select::make('agent_ids')
+                            ->label('Agents')
+                            ->multiple()
+                            ->searchable()
+                            ->preload()
+                            ->options(fn (): array => Agent::query()
+                                ->with('organization:id,name')
+                                ->orderBy('name')
+                                ->get()
+                                ->mapWithKeys(fn (Agent $agent): array => [
+                                    $agent->getKey() => $agent->organization?->name
+                                        ? "{$agent->name} ({$agent->organization->name})"
+                                        : $agent->name,
+                                ])
+                                ->all())
+                            ->helperText('Selecting an agent assigns it to this organization.'),
+                    ])
+                    ->columns(1),
                 Forms\Components\Section::make('Primary contact')
                     ->schema([
                         Forms\Components\TextInput::make('contact_name')

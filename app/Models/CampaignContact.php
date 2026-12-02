@@ -3,11 +3,19 @@
 namespace App\Models;
 
 use App\Enums\CampaignContactStatus;
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CampaignContact extends Model
 {
+    use Auditable;
+
+    protected function auditTrackedKeys(): array
+    {
+        return ['status'];
+    }
+
     protected $fillable = [
         'organization_id',
         'campaign_id',

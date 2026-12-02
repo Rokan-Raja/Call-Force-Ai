@@ -6,6 +6,7 @@ use App\Enums\CampaignContactStatus;
 use App\Enums\CampaignStatus;
 use App\Models\Campaign;
 use App\Models\CampaignContact;
+use App\Services\AuditLogService;
 use App\Services\CampaignDialOutcome;
 use App\Services\FakeCampaignDialer;
 use Illuminate\Bus\Queueable;
@@ -114,6 +115,15 @@ class DialCampaignContact implements ShouldQueue
             ]);
 
             $this->completeCampaignWhenFinished($campaign);
+
+            app(AuditLogService::class)->log(
+                'job.dial_failed',
+                'A queued dial attempt failed.',
+                $contact,
+                properties: ['contact_id' => $this->contactId],
+                category: 'system',
+                actorType: 'job',
+            );
         });
     }
 

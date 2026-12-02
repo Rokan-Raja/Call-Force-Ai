@@ -36,6 +36,8 @@ class AdminUserService
         $role = $data['role'] ?? null;
         unset($data['role'], $data['password_confirmation']);
 
+        $previousRole = $user->role;
+
         if ($user->id === auth()->id() && $role !== null && $role !== UserRole::SuperAdmin) {
             $role = null;
         }
@@ -46,7 +48,17 @@ class AdminUserService
             $user->forceFill(['role' => $role])->save();
         }
 
-        $this->audit->log('admin_user.updated', "Admin user '{$user->name}' updated.", $user);
+        $roleChanged = $role !== null && $role !== $previousRole;
+
+        $this->audit->log(
+            'admin_user.updated',
+            "Admin user '{$user->name}' updated.",
+            $user,
+            properties: $roleChanged ? ['role_changed' => true] : [],
+            category: 'auth',
+            oldValues: $roleChanged ? ['role' => $previousRole->value] : null,
+            newValues: $roleChanged ? ['role' => $role->value] : null,
+        );
 
         return $user->refresh();
     }

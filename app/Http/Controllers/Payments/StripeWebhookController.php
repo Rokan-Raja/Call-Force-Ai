@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Payments;
 
 use App\Http\Controllers\Controller;
+use App\Services\AuditLogService;
 use App\Services\StripeCheckoutGateway;
 use App\Services\StripePaymentService;
 use App\Support\ApiResponse;
@@ -17,6 +18,7 @@ class StripeWebhookController extends Controller
         Request $request,
         StripeCheckoutGateway $gateway,
         StripePaymentService $payments,
+        AuditLogService $audit,
     ): JsonResponse {
         try {
             $event = $gateway->constructWebhookEvent(
@@ -24,8 +26,28 @@ class StripeWebhookController extends Controller
                 (string) $request->header('Stripe-Signature'),
             );
         } catch (SignatureVerificationException|UnexpectedValueException) {
+            $audit->log(
+                'webhook.invalid',
+                'Rejected a webhook with an invalid signature or payload.',
+                properties: ['gateway' => 'stripe'],
+                category: 'system',
+                actorType: 'webhook',
+            );
+
             return ApiResponse::error(null, 'Invalid Stripe webhook signature or payload.', 400);
         }
+
+        $audit->log(
+            'webhook.received',
+            'Received a Stripe webhook event.',
+            properties: [
+                'gateway' => 'stripe',
+                'event_id' => $event->id,
+                'event_type' => $event->type,
+            ],
+            category: 'system',
+            actorType: 'webhook',
+        );
 
         $payments->processWebhook($event);
 
