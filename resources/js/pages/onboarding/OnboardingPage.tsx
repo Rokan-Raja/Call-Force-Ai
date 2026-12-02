@@ -6,17 +6,13 @@ import { useState } from 'react';
 import { FeedbackMessage } from '@/components/feedback/FeedbackMessage';
 import { Button } from '@/components/ui/button';
 import { clientRoutes } from '@/constants/client-routes';
+import {
+    onboardingContactSchema,
+    onboardingOrganizationSchema,
+    onboardingSchema,
+} from '@/pages/onboarding/onboarding-schema';
 import { submitOnboarding } from '@/pages/auth/auth-service';
 import { ApiRequestError } from '@/services/response';
-
-interface OnboardingValues {
-    contact_phone: string;
-    country: string;
-    timezone: string;
-    organization_name: string;
-    company_size: string;
-    use_case: string;
-}
 
 const fieldClass =
     'mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500';
@@ -88,9 +84,18 @@ const useCases: Array<{ value: string; label: string }> = [
 
 const steps = ['Contact', 'Organization', 'Review'];
 
+interface FormState {
+    contact_phone: string;
+    country: string;
+    timezone: string;
+    organization_name: string;
+    company_size: string;
+    use_case: string;
+}
+
 export default function OnboardingPage() {
     const [step, setStep] = useState(0);
-    const [values, setValues] = useState<OnboardingValues>({
+    const [values, setValues] = useState<FormState>({
         contact_phone: '',
         country: '',
         timezone: '',
@@ -101,34 +106,19 @@ export default function OnboardingPage() {
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
 
-    function update<K extends keyof OnboardingValues>(key: K, value: OnboardingValues[K]) {
+    function update<K extends keyof FormState>(key: K, value: FormState[K]) {
         setValues((current) => ({ ...current, [key]: value }));
     }
 
     function validateStep(index: number): string | null {
-        if (index === 0) {
-            if (!/^\+[1-9]\d{1,14}$/.test(values.contact_phone)) {
-                return 'Enter your phone number in E.164 format, for example +14155550123.';
-            }
-            if (values.country.length !== 2) {
-                return 'Select your country.';
-            }
+        const schema = index === 0 ? onboardingContactSchema : onboardingOrganizationSchema;
+        const result = schema.safeParse(values);
+
+        if (result.success) {
+            return null;
         }
-        if (index === 1) {
-            if (!values.organization_name.trim()) {
-                return 'Enter your organization name.';
-            }
-            if (!values.timezone) {
-                return 'Select your timezone.';
-            }
-            if (!companySizes.includes(values.company_size)) {
-                return 'Select your company size.';
-            }
-            if (!useCases.some((useCase) => useCase.value === values.use_case)) {
-                return 'Select what you will use Call Force AI for.';
-            }
-        }
-        return null;
+
+        return result.error.issues[0]?.message ?? 'Please check the highlighted fields.';
     }
 
     async function next() {
@@ -148,20 +138,21 @@ export default function OnboardingPage() {
     }
 
     async function submit() {
-        for (let index = 0; index < steps.length; index += 1) {
-            const message = validateStep(index);
-            if (message) {
-                setStep(index);
-                setError(message);
-                return;
-            }
+        const parsed = onboardingSchema.safeParse(values);
+
+        if (!parsed.success) {
+            const issue = parsed.error.issues[0];
+            const organizationFields = ['organization_name', 'timezone', 'company_size', 'use_case'];
+            setStep(issue && organizationFields.includes(String(issue.path[0])) ? 1 : 0);
+            setError(issue?.message ?? 'Please check the highlighted fields.');
+            return;
         }
 
         setBusy(true);
         setError(null);
 
         try {
-            await submitOnboarding(values);
+            await submitOnboarding(parsed.data);
             window.location.assign(clientRoutes.dashboard);
         } catch (requestError: unknown) {
             setError(requestError instanceof ApiRequestError ? requestError.message : 'Unable to finish onboarding. Please try again.');

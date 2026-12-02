@@ -34,3 +34,12 @@ export class ApiRequestError extends Error {
         this.name = 'ApiRequestError';
     }
 }
+
+export function toApiRequestError(error: unknown): ApiRequestError {
+    const axiosError = error as { message?: string; response?: { status?: number; data?: unknown } };
+    const status = axiosError?.response?.status ?? 0;
+    const payload = axiosError?.response?.data;
+    const message = isApiErrorResponse(payload) ? payload.message : axiosError?.message;
+
+    return new ApiRequestError(message || 'Request failed.', payload, status);
+}

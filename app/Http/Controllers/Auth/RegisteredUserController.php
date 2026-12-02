@@ -19,7 +19,10 @@ class RegisteredUserController extends Controller
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
-        return ApiResponse::success($this->profile($user), 'Registration successful.', 201);
+        $profile = $this->profile($user);
+        $profile['token'] = $user->createToken('client')->plainTextToken;
+
+        return ApiResponse::success($profile, 'Registration successful.', 201);
     }
 
     /**

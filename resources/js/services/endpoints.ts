@@ -5,6 +5,15 @@ export const endpoints = {
         register: '/register',
         onboarding: '/onboarding',
     },
+    dashboard: {
+        summary: '/dashboard',
+    },
+    wallet: {
+        show: '/wallet',
+    },
+    agents: {
+        index: '/agents',
+    },
     payments: {
         checkout: '/payments/checkout',
     },

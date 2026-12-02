@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuthenticateWithToken;
 use App\Http\Middleware\EnsureOnboarded;
 use App\Http\Middleware\EnsureStaffRole;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -31,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'staff' => EnsureStaffRole::class,
             'onboarded' => EnsureOnboarded::class,
+            'token' => AuthenticateWithToken::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

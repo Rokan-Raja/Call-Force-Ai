@@ -1,4 +1,4 @@
-import { apiClient } from '@/services/apictrl';
+import { apiClient, tokenStore } from '@/services/apictrl';
 import { endpoints } from '@/services/endpoints';
 
 export interface ClientLoginCredentials {
@@ -29,24 +29,33 @@ export interface ClientProfile {
     role: 'client';
     onboarding_completed: boolean;
     organization_id?: number | null;
+    token?: string;
 }
 
 export async function loginClient(credentials: ClientLoginCredentials): Promise<ClientProfile> {
-    const response = await apiClient.post<ClientProfile, ClientLoginCredentials>(endpoints.auth.login, credentials, { baseURL: '/api' });
+    const response = await apiClient.post<ClientProfile>(endpoints.auth.login, credentials, { baseURL: '/api' });
+
+    if (response.data.token) {
+        tokenStore.set(response.data.token);
+    }
 
     return response.data;
 }
 
 export async function registerClient(credentials: ClientRegisterCredentials): Promise<ClientProfile> {
-    const response = await apiClient.post<ClientProfile, ClientRegisterCredentials>(endpoints.auth.register, credentials, {
+    const response = await apiClient.post<ClientProfile>(endpoints.auth.register, credentials, {
         baseURL: '/api',
     });
+
+    if (response.data.token) {
+        tokenStore.set(response.data.token);
+    }
 
     return response.data;
 }
 
 export async function submitOnboarding(details: ClientOnboardingDetails): Promise<ClientProfile> {
-    const response = await apiClient.post<ClientProfile, ClientOnboardingDetails>(endpoints.auth.onboarding, details, {
+    const response = await apiClient.post<ClientProfile>(endpoints.auth.onboarding, details, {
         baseURL: '/api',
     });
 
@@ -55,4 +64,5 @@ export async function submitOnboarding(details: ClientOnboardingDetails): Promis
 
 export async function logoutClient(): Promise<void> {
     await apiClient.post<null>(endpoints.auth.logout, undefined, { baseURL: '/api' });
+    tokenStore.clear();
 }

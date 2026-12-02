@@ -86,6 +86,9 @@ The standard API envelope remains `{ "message": "...", "data": ..., "error": fal
 - Do not add React Query or React table state for staff workflows while Inertia and Filament already serve their respective use cases.
 - Keep the existing `{message, data, error}` API contract for all endpoints, including `/api/v1`.
 - Use Inertia for page navigation and server-provided page data. Use the typed Axios client for JSON APIs; do not add a query-cache dependency without an API-driven use case.
+- Validate every form on the client with Zod schemas (`@hookform/resolvers` standard-schema) and mirror the same rules in server-side Form Requests, which remain authoritative.
+- Store sensitive data securely: passwords are hashed, gateway keys are encrypted, and client profile phone numbers are encrypted at rest.
+- The client portal authenticates JSON APIs with Laravel Sanctum Bearer tokens (issued on login/register, stored client-side, sent as `Authorization: Bearer`, revoked on logout). Inertia page loads keep using the session; the portal fetches data from `/api/v1` (dashboard, wallet, agents, campaigns) while only the public site uses Inertia web data.
 - Implement only the approved module at a time; payment processing and other future business modules remain separate.
 
 ## Queues

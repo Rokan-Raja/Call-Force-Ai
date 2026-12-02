@@ -33,9 +33,10 @@ These rules complement [DEVELOPMENT_STANDARDS.md](../DEVELOPMENT_STANDARDS.md). 
 
 ## React and TypeScript
 
-- Use Inertia page props for server-rendered portal navigation and data. Use the typed Axios client in `resources/js/services/apictrl.ts` only for JSON API interactions.
+- Use Inertia page props for server-rendered public pages and data. Use the typed Axios client in `resources/js/services/apictrl.ts` for JSON API interactions; the client portal loads its data from `/api/v1` (dashboard, wallet, agents, campaigns).
+- Authenticate JSON APIs with Sanctum Bearer tokens: `POST /api/login` and `POST /api/register` return a `token`, the SPA stores it and sends `Authorization: Bearer <token>`, and `POST /api/logout` revokes it. The `token` middleware maps a Bearer token onto the web guard so controllers keep using `$request->authUser()`.
 - Type API payloads and keep the `{ message, data, error }` contract explicit. Preserve the HTTP status and server message on failures; do not convert failed requests into successful empty data.
-- Use React Hook Form for form state and Zod for client-side feedback where useful. Server validation remains authoritative; map the `data` field-error object into form errors.
+- Use React Hook Form with Zod schemas (via `@hookform/resolvers` standard-schema) for form state and client-side feedback; keep the schema rules aligned with the server Form Request. Server validation remains authoritative; map the `data` field-error object into form errors.
 - Keep loading, error, empty, and success states appropriate to the workflow. Do not add a query cache or generic table layer until an actual API-driven use case requires it.
 
 ## Verification and Operations

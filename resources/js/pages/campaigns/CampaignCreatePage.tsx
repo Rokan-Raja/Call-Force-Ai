@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, FileSpreadsheet, LoaderCircle, Upload } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 
 import { FeedbackMessage } from '@/components/feedback/FeedbackMessage';
 import { Button } from '@/components/ui/button';
@@ -11,13 +11,11 @@ import { apiClient } from '@/services/apictrl';
 import { endpoints } from '@/services/endpoints';
 import { ApiRequestError } from '@/services/response';
 
-interface CampaignCreatePageProps {
-    agents: Array<{ id: number; name: string }>;
-}
-
 const fieldClass = 'mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none focus:border-blue-500';
 
-export default function CampaignCreatePage({ agents }: CampaignCreatePageProps) {
+export default function CampaignCreatePage() {
+    const [agents, setAgents] = useState<Array<{ id: number; name: string }>>([]);
+    const [loadingAgents, setLoadingAgents] = useState(true);
     const [name, setName] = useState('');
     const [agentId, setAgentId] = useState('');
     const [outboundNumber, setOutboundNumber] = useState('');
@@ -26,6 +24,32 @@ export default function CampaignCreatePage({ agents }: CampaignCreatePageProps) 
     const [previewKey, setPreviewKey] = useState<string | null>(null);
     const [busy, setBusy] = useState<'preview' | 'create' | null>(null);
     const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        let active = true;
+
+        apiClient
+            .get<Array<{ id: number; name: string }>>(endpoints.agents.index)
+            .then((response) => {
+                if (active) {
+                    setAgents(response.data);
+                }
+            })
+            .catch((requestError: unknown) => {
+                if (active) {
+                    setError(requestError instanceof ApiRequestError ? requestError.message : 'Unable to load agents.');
+                }
+            })
+            .finally(() => {
+                if (active) {
+                    setLoadingAgents(false);
+                }
+            });
+
+        return () => {
+            active = false;
+        };
+    }, []);
 
     function selectFile(selected: File | null) {
         setFile(selected);
@@ -46,7 +70,7 @@ export default function CampaignCreatePage({ agents }: CampaignCreatePageProps) 
         try {
             const form = new FormData();
             form.append('contacts_file', file);
-            const response = await apiClient.post<CampaignPreview, FormData>(endpoints.campaigns.previewContacts, form);
+            const response = await apiClient.post<CampaignPreview>(endpoints.campaigns.previewContacts, form);
             setPreview(response.data);
             setPreviewKey(`${file.name}:${file.size}:${file.lastModified}`);
         } catch (requestError: unknown) {
@@ -78,7 +102,7 @@ export default function CampaignCreatePage({ agents }: CampaignCreatePageProps) 
             form.append('agent_id', agentId);
             form.append('outbound_number', outboundNumber);
             form.append('contacts_file', file);
-            const response = await apiClient.post<{ id: number }, FormData>(endpoints.campaigns.create, form);
+            const response = await apiClient.post<{ id: number }>(endpoints.campaigns.create, form);
             window.location.assign(clientRoutes.campaign(response.data.id));
         } catch (requestError: unknown) {
             setError(requestError instanceof ApiRequestError ? requestError.message : 'Unable to create the campaign.');
@@ -115,8 +139,8 @@ export default function CampaignCreatePage({ agents }: CampaignCreatePageProps) 
                             </label>
                             <label className="text-sm font-medium text-slate-300">
                                 Outbound agent
-                                <select className={fieldClass} required value={agentId} onChange={(event) => setAgentId(event.target.value)}>
-                                    <option value="">Select an agent</option>
+                                <select className={fieldClass} required value={agentId} disabled={loadingAgents} onChange={(event) => setAgentId(event.target.value)}>
+                                    <option value="">{loadingAgents ? 'Loading agents…' : 'Select an agent'}</option>
                                     {agents.map((agent) => (
                                         <option key={agent.id} value={agent.id}>
                                             {agent.name}

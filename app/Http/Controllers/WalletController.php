@@ -15,7 +15,7 @@ class WalletController extends Controller
 {
     public function __invoke(Request $request): Response
     {
-        $organization = $request->user()->organization()->first();
+        $organization = $request->authUser()?->organization()->first();
 
         if ($organization instanceof Organization) {
             Gate::authorize('viewWallet', $organization);

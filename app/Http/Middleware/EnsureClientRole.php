@@ -11,7 +11,9 @@ class EnsureClientRole
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user('web')?->role === UserRole::Client, 403);
+        $user = $request->user('web');
+
+        abort_unless($user?->role === UserRole::Client, 403);
 
         return $next($request);
     }

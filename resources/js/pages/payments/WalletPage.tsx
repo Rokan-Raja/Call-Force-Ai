@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ArrowDownLeft, LoaderCircle, Wallet as WalletIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { FeedbackMessage } from '@/components/feedback/FeedbackMessage';
@@ -38,24 +38,59 @@ interface Purchase {
     created_at: string;
 }
 
-interface WalletPageProps {
+interface WalletPayload {
     organization: { name: string; active: boolean } | null;
     wallet: { balance: string; transactions: WalletTransaction[] } | null;
     packages: WalletPackage[];
     purchases: Purchase[];
     currency: string;
-    checkoutState: 'success' | 'cancelled' | null;
 }
 
-export default function WalletPage({ organization, wallet, packages, purchases, currency, checkoutState }: WalletPageProps) {
+export default function WalletPage() {
+    const [data, setData] = useState<WalletPayload | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState<string | null>(null);
     const [processingPackage, setProcessingPackage] = useState<number | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [checkoutState] = useState<'success' | 'cancelled' | null>(() => {
+        const value = new URLSearchParams(window.location.search).get('checkout');
+        return value === 'success' || value === 'cancelled' ? value : null;
+    });
+
+    useEffect(() => {
+        let active = true;
+
+        apiClient
+            .get<WalletPayload>(endpoints.wallet.show)
+            .then((response) => {
+                if (active) {
+                    setData(response.data);
+                }
+            })
+            .catch((requestError: unknown) => {
+                if (active) {
+                    setLoadError(
+                        requestError instanceof ApiRequestError ? requestError.message : 'Unable to load your wallet.',
+                    );
+                }
+            })
+            .finally(() => {
+                if (active) {
+                    setLoading(false);
+                }
+            });
+
+        return () => {
+            active = false;
+        };
+    }, []);
+
     async function purchasePackage(packageId: number) {
         setProcessingPackage(packageId);
         setError(null);
 
         try {
-            const response = await apiClient.post<{ id: string; url: string }, { package_id: number }>(endpoints.payments.checkout, {
+            const response = await apiClient.post<{ id: string; url: string }>(endpoints.payments.checkout, {
                 package_id: packageId,
             });
             window.location.assign(response.data.url);
@@ -64,6 +99,12 @@ export default function WalletPage({ organization, wallet, packages, purchases, 
             setProcessingPackage(null);
         }
     }
+
+    const organization = data?.organization ?? null;
+    const wallet = data?.wallet ?? null;
+    const packages = data?.packages ?? [];
+    const purchases = data?.purchases ?? [];
+    const currency = data?.currency ?? 'USD';
 
     return (
         <AppLayout>
@@ -76,8 +117,14 @@ export default function WalletPage({ organization, wallet, packages, purchases, 
                     <FeedbackMessage tone="warning">Checkout was cancelled. No wallet credit was added.</FeedbackMessage>
                 )}
                 {error && <FeedbackMessage tone="error">{error}</FeedbackMessage>}
+                {loadError && <FeedbackMessage tone="error">{loadError}</FeedbackMessage>}
 
-                {!organization ? (
+                {loading ? (
+                    <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-sm text-slate-400">
+                        <LoaderCircle className="size-4 animate-spin" />
+                        Loading wallet…
+                    </div>
+                ) : !organization ? (
                     <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-sm text-slate-300">
                         Your client account has no organization assigned yet. Please contact support to get access to a wallet.
                     </section>

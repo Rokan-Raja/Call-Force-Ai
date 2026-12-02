@@ -17,7 +17,7 @@ class CampaignController extends Controller
 {
     public function index(Request $request, CampaignService $campaigns): JsonResponse
     {
-        $results = $campaigns->campaignsFor($request->user())
+        $results = $campaigns->campaignsFor($request->authUser())
             ->paginate(20)
             ->through(static fn (Campaign $campaign): array => self::summary($campaign));
 
@@ -29,7 +29,7 @@ class CampaignController extends Controller
         CampaignService $campaigns,
     ): JsonResponse {
         $preview = $campaigns->previewContacts(
-            $request->user(),
+            $request->authUser(),
             $request->file('contacts_file'),
         );
 
@@ -39,7 +39,7 @@ class CampaignController extends Controller
     public function store(CreateCampaignRequest $request, CampaignService $campaigns): JsonResponse
     {
         $campaign = $campaigns->create(
-            $request->user(),
+            $request->authUser(),
             $request->validated(),
             $request->file('contacts_file'),
         );

@@ -11,8 +11,6 @@ import { apiClient } from '@/services/apictrl';
 import { endpoints } from '@/services/endpoints';
 import { ApiRequestError } from '@/services/response';
 
-type CampaignDetailPageProps = CampaignSnapshot;
-
 const statusStyles: Record<CampaignStatus | CampaignContactStatus, string> = {
     queued: 'bg-blue-500/10 text-blue-300',
     running: 'bg-emerald-500/10 text-emerald-300',
@@ -41,12 +39,14 @@ function needsPolling(snapshot: CampaignSnapshot) {
     );
 }
 
-export default function CampaignDetailPage(props: CampaignDetailPageProps) {
-    const [snapshot, setSnapshot] = useState<CampaignSnapshot>(props);
-    const [contactsPage, setContactsPage] = useState(props.contacts.current_page);
+export default function CampaignDetailPage() {
+    const campaignId = Number(window.location.pathname.split('/').filter(Boolean).pop());
+    const [snapshot, setSnapshot] = useState<CampaignSnapshot | null>(null);
+    const [contactsPage, setContactsPage] = useState(1);
     const [busy, setBusy] = useState<'pause' | 'resume' | 'stop' | null>(null);
     const [error, setError] = useState<string | null>(null);
-    const shouldPoll = needsPolling(snapshot);
+    const [loading, setLoading] = useState(true);
+    const shouldPoll = snapshot ? needsPolling(snapshot) : false;
 
     useEffect(() => {
         let mounted = true;
@@ -54,7 +54,7 @@ export default function CampaignDetailPage(props: CampaignDetailPageProps) {
 
         async function refresh() {
             try {
-                const response = await apiClient.get<CampaignSnapshot>(endpoints.campaigns.show(snapshot.campaign.id), {
+                const response = await apiClient.get<CampaignSnapshot>(endpoints.campaigns.show(campaignId), {
                     params: { contacts_page: contactsPage },
                 });
 
@@ -64,20 +64,20 @@ export default function CampaignDetailPage(props: CampaignDetailPageProps) {
 
                 setSnapshot(response.data);
                 setError(null);
+                setLoading(false);
                 if (needsPolling(response.data)) {
                     timer = window.setTimeout(refresh, 4000);
                 }
             } catch (requestError: unknown) {
                 if (mounted) {
                     setError(requestError instanceof ApiRequestError ? requestError.message : 'Unable to refresh campaign progress.');
+                    setLoading(false);
                     timer = window.setTimeout(refresh, 8000);
                 }
             }
         }
 
-        if (shouldPoll) {
-            void refresh();
-        }
+        void refresh();
 
         return () => {
             mounted = false;
@@ -85,18 +85,23 @@ export default function CampaignDetailPage(props: CampaignDetailPageProps) {
                 window.clearTimeout(timer);
             }
         };
-    }, [contactsPage, shouldPoll, snapshot.campaign.id, snapshot.campaign.status]);
+    }, [campaignId, contactsPage]);
 
     async function runAction(action: 'pause' | 'resume' | 'stop') {
+        if (!snapshot) {
+            return;
+        }
+
         if (action === 'stop' && !window.confirm('Stop this campaign? Pending contacts will be cancelled.')) {
             return;
         }
 
         setBusy(action);
         setError(null);
+        const id = snapshot.campaign.id;
 
         try {
-            const response = await apiClient.post<CampaignSnapshot>(endpoints.campaigns[action](snapshot.campaign.id));
+            const response = await apiClient.post<CampaignSnapshot>(endpoints.campaigns[action](id));
             setSnapshot(response.data);
             setContactsPage(response.data.contacts.current_page);
         } catch (requestError: unknown) {
@@ -104,6 +109,19 @@ export default function CampaignDetailPage(props: CampaignDetailPageProps) {
         } finally {
             setBusy(null);
         }
+    }
+
+    if (!snapshot) {
+        return (
+            <AppLayout>
+                <Head title="Campaign" />
+                <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-sm text-slate-400">
+                    {loading && <LoaderCircle className="size-4 animate-spin" />}
+                    {loading ? 'Loading campaign…' : 'Campaign not found.'}
+                    {error && <span className="text-red-300">{error}</span>}
+                </div>
+            </AppLayout>
+        );
     }
 
     const campaign = snapshot.campaign;

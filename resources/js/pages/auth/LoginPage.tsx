@@ -4,17 +4,13 @@ import { LoaderCircle } from 'lucide-react';
 
 import { FeedbackMessage } from '@/components/feedback/FeedbackMessage';
 import { Button } from '@/components/ui/button';
+import { loginSchema, type LoginValues } from '@/pages/auth/auth-schemas';
 import { loginClient } from '@/pages/auth/auth-service';
 import { useFormController } from '@/formctrl/useFormController';
 import { ApiRequestError } from '@/services/response';
 
-interface LoginFields {
-    email: string;
-    password: string;
-}
-
 export default function LoginPage() {
-    const form = useFormController<LoginFields>();
+    const form = useFormController<LoginValues>(loginSchema);
     const emailError = form.formState.errors.email?.message;
     const passwordError = form.formState.errors.password?.message;
     const serverError = form.formState.errors.root?.server?.message;
@@ -74,13 +70,7 @@ export default function LoginPage() {
                                 type="email"
                                 aria-invalid={Boolean(emailError)}
                                 aria-describedby={emailError ? 'email-error' : undefined}
-                                {...form.register('email', {
-                                    required: 'Enter your email address.',
-                                    pattern: {
-                                        value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                                        message: 'Enter a valid email address.',
-                                    },
-                                })}
+                                {...form.register('email')}
                             />
                             {emailError && (
                                 <p className="mt-2 text-sm text-red-300" id="email-error">
@@ -100,7 +90,7 @@ export default function LoginPage() {
                                 type="password"
                                 aria-invalid={Boolean(passwordError)}
                                 aria-describedby={passwordError ? 'password-error' : undefined}
-                                {...form.register('password', { required: 'Enter your password.' })}
+                                {...form.register('password')}
                             />
                             {passwordError && (
                                 <p className="mt-2 text-sm text-red-300" id="password-error">

@@ -8,6 +8,7 @@ use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -28,6 +29,7 @@ class AuthenticatedSessionController extends Controller
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role->value,
+            'token' => $user->createToken('client')->plainTextToken,
         ], 'Login successful.');
     }
 
@@ -36,6 +38,12 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): JsonResponse
     {
+        $bearer = $request->bearerToken();
+
+        if ($bearer !== null) {
+            PersonalAccessToken::findToken($bearer)?->delete();
+        }
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

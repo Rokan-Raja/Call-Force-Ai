@@ -20,8 +20,8 @@ class CampaignPageController extends Controller
     {
         Gate::authorize('viewAny', Campaign::class);
 
-        $organization = $request->user()->ownedOrganization()->first();
-        $results = $campaigns->campaignsFor($request->user())
+        $organization = $request->authUser()?->ownedOrganization()->first();
+        $results = $campaigns->campaignsFor($request->authUser())
             ->paginate(15)
             ->through(static fn (Campaign $campaign): array => [
                 'id' => $campaign->getKey(),
@@ -44,7 +44,7 @@ class CampaignPageController extends Controller
     {
         Gate::authorize('create', Campaign::class);
 
-        $organization = $request->user()->ownedOrganization()->first();
+        $organization = $request->authUser()?->ownedOrganization()->first();
 
         if (
             ! $organization

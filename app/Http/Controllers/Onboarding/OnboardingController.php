@@ -14,7 +14,7 @@ class OnboardingController extends Controller
     public function store(OnboardingRequest $request, OnboardingService $service): JsonResponse
     {
         /** @var User $user */
-        $user = $request->user('web');
+        $user = $request->authUser();
 
         $user = $service->complete($user, $request->validated());
 
