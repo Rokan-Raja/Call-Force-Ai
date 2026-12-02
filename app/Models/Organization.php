@@ -44,6 +44,11 @@ class Organization extends Model
         return $this->hasMany(CallTransaction::class);
     }
 
+    public function packagePurchases(): HasMany
+    {
+        return $this->hasMany(PackagePurchase::class);
+    }
+
     public function wallet(): HasOne
     {
         return $this->hasOne(Wallet::class);

@@ -8,13 +8,19 @@ Not started.
 
 Implement Stripe test checkout and idempotent wallet crediting.
 
+## Existing Dependencies
+
+- Module 3 already created `wallets` and `wallet_transactions`; extend these only if the checkout workflow requires additional fields.
+- Module 5 created `packages` and `package_purchases`. Reuse the purchase amount/credit snapshots, status, and gateway reference fields; do not create a duplicate purchase table.
+- Store provider webhook event IDs in a payment-event record with a unique provider/event-ID constraint. A purchase reference alone is not a substitute for event idempotency.
+
 ## Database
 
-- [ ] Create wallets and wallet transactions.
-- [ ] Record Stripe or other gateway payment events.
-- [ ] Store gateway event IDs and client-secret/check-out references.
+- [ ] Add payment-event records and any checkout metadata required by the existing package purchase rows.
+- [ ] Store Stripe Checkout session/payment references on the package purchase record.
+- [ ] Store gateway event IDs in a separate event record.
 - [ ] Encrypt gateway keys through Laravel encrypted configuration or equivalent.
-- [ ] Add unique constraints for provider event IDs.
+- [ ] Add a unique constraint for provider/event IDs.
 
 ## Backend
 

@@ -86,4 +86,4 @@ The default queue connection is the database driver. Run a worker when processin
 php artisan queue:work
 ```
 
-Staff authentication, dashboard, organization management, and agent management are implemented. Packages, payments, finance, and campaigns remain to be built.
+Staff authentication, dashboard, organization management, agent management, and package management are implemented. Payments, finance, and campaigns remain to be built.
